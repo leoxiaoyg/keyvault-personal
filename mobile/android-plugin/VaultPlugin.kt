@@ -104,6 +104,30 @@ class VaultPlugin : Plugin() {
     }
 
     @PluginMethod
+    fun restoreEntry(call: PluginCall) {
+        val id = call.getString("id")
+        if (id.isNullOrEmpty()) {
+            call.reject("Entry id is required")
+            return
+        }
+
+        val result = repository.restoreEntry(id)
+        resolveOpResult(call, result)
+    }
+
+    @PluginMethod
+    fun purgeEntry(call: PluginCall) {
+        val id = call.getString("id")
+        if (id.isNullOrEmpty()) {
+            call.reject("Entry id is required")
+            return
+        }
+
+        val result = repository.purgeEntry(id)
+        resolveOpResult(call, result)
+    }
+
+    @PluginMethod
     fun exportVault(call: PluginCall) {
         if (repository.isLocked()) {
             call.reject("Locked")

@@ -17,7 +17,7 @@ class VaultRepository(private val context: Context) {
     fun init(password: String) {
         val salt = VaultCrypto.generateSalt()
         masterKey = VaultCrypto.deriveKey(password, salt)
-        cachedData = JSONObject().put("version", 1).put("entries", JSONArray())
+        cachedData = JSONObject().put("version", 1).put("entries", JSONArray()).put("trash", JSONArray())
         saveToFile(salt)
     }
 
@@ -45,7 +45,31 @@ class VaultRepository(private val context: Context) {
 
     fun getData(): JSONObject? {
         if (isLocked()) return null
-        return cachedData
+        val data = cachedData ?: return null
+        val copy = JSONObject(data.toString())
+        val trash = copy.optJSONArray("trash") ?: JSONArray()
+        val publicTrash = JSONArray()
+        for (i in 0 until trash.length()) {
+            val entry = trash.getJSONObject(i)
+            val usernames = JSONArray()
+            val accounts = entry.optJSONArray("accounts")
+            if (accounts != null) {
+                for (j in 0 until accounts.length()) {
+                    usernames.put(accounts.getJSONObject(j).optString("username", ""))
+                }
+            }
+            publicTrash.put(
+                JSONObject()
+                    .put("id", entry.optString("id", ""))
+                    .put("site", entry.optString("site", ""))
+                    .put("url", entry.optString("url", ""))
+                    .put("usernames", usernames)
+                    .put("deletedAt", entry.optLong("deletedAt", entry.optLong("updatedAt", 0)))
+            )
+        }
+        copy.put("trash", publicTrash)
+        if (!copy.has("entries")) copy.put("entries", JSONArray())
+        return copy
     }
 
     fun saveEntry(entry: JSONObject): OpResult {
@@ -68,6 +92,7 @@ class VaultRepository(private val context: Context) {
         if (!found) {
             entries.put(entry)
         }
+        data.put("trash", removeById(data.optJSONArray("trash"), entryId))
 
         saveToFile()
         return OpResult(true)
@@ -77,17 +102,79 @@ class VaultRepository(private val context: Context) {
         if (isLocked()) return OpResult(false, "Locked")
 
         val data = cachedData ?: return OpResult(false, "No data")
-        val entries = data.getJSONArray("entries")
+        val entries = data.optJSONArray("entries") ?: JSONArray()
+        var removed: JSONObject? = null
         val next = JSONArray()
 
         for (i in 0 until entries.length()) {
             val entry = entries.getJSONObject(i)
-            if (entry.getString("id") != id) {
+            if (entry.optString("id") == id && removed == null) {
+                removed = entry
+            } else {
                 next.put(entry)
             }
         }
 
+        if (removed == null) return OpResult(false, "Not found")
+
+        removed.put("deletedAt", System.currentTimeMillis())
+        val trash = removeById(data.optJSONArray("trash"), id)
+        val nextTrash = JSONArray()
+        nextTrash.put(removed)
+        for (i in 0 until trash.length()) {
+            nextTrash.put(trash.getJSONObject(i))
+        }
         data.put("entries", next)
+        data.put("trash", nextTrash)
+        saveToFile()
+        return OpResult(true)
+    }
+
+    fun restoreEntry(id: String): OpResult {
+        if (isLocked()) return OpResult(false, "Locked")
+
+        val data = cachedData ?: return OpResult(false, "No data")
+        val trash = data.optJSONArray("trash") ?: JSONArray()
+        var restored: JSONObject? = null
+        val nextTrash = JSONArray()
+
+        for (i in 0 until trash.length()) {
+            val entry = trash.getJSONObject(i)
+            if (entry.optString("id") == id && restored == null) {
+                restored = entry
+            } else {
+                nextTrash.put(entry)
+            }
+        }
+
+        if (restored == null) return OpResult(false, "Not found")
+
+        restored.remove("deletedAt")
+        restored.put("updatedAt", System.currentTimeMillis())
+        val entries = data.optJSONArray("entries") ?: JSONArray()
+        var replaced = false
+        for (i in 0 until entries.length()) {
+            if (entries.getJSONObject(i).optString("id") == id) {
+                entries.put(i, restored)
+                replaced = true
+                break
+            }
+        }
+        if (!replaced) entries.put(restored)
+        data.put("entries", entries)
+        data.put("trash", nextTrash)
+        saveToFile()
+        return OpResult(true)
+    }
+
+    fun purgeEntry(id: String): OpResult {
+        if (isLocked()) return OpResult(false, "Locked")
+
+        val data = cachedData ?: return OpResult(false, "No data")
+        val trash = data.optJSONArray("trash") ?: JSONArray()
+        val next = removeById(trash, id)
+        if (next.length() == trash.length()) return OpResult(false, "Not found")
+        data.put("trash", next)
         saveToFile()
         return OpResult(true)
     }
@@ -176,11 +263,17 @@ class VaultRepository(private val context: Context) {
     }
 
     private fun migrateEntries(parsed: JSONObject): JSONObject {
-        if (!parsed.has("entries")) {
-            return JSONObject().put("version", 1).put("entries", JSONArray())
-        }
+        val entries = parsed.optJSONArray("entries") ?: JSONArray()
+        normalizeEntryList(entries)
+        val trash = parsed.optJSONArray("trash") ?: JSONArray()
+        normalizeEntryList(trash)
+        parsed.put("entries", entries)
+        parsed.put("trash", trash)
+        if (!parsed.has("version")) parsed.put("version", 1)
+        return parsed
+    }
 
-        val entries = parsed.getJSONArray("entries")
+    private fun normalizeEntryList(entries: JSONArray) {
         for (i in 0 until entries.length()) {
             val entry = entries.getJSONObject(i)
             if (!entry.has("accounts")) {
@@ -196,8 +289,16 @@ class VaultRepository(private val context: Context) {
             }
             entry.put("tags", normalizeTags(entry.optJSONArray("tags")))
         }
+    }
 
-        return parsed
+    private fun removeById(source: JSONArray?, id: String): JSONArray {
+        val next = JSONArray()
+        if (source == null) return next
+        for (i in 0 until source.length()) {
+            val entry = source.getJSONObject(i)
+            if (entry.optString("id") != id) next.put(entry)
+        }
+        return next
     }
 
     private fun normalizeTags(tags: JSONArray?): JSONArray {

@@ -16,7 +16,7 @@ KeyVault Personal 是给自己用的本地密码库。开源是为了把完整�
 
 ## 发布和验收
 
-仓库同时推 GitHub 和 Gitee。CI 跑 `npm test` 和 Windows 构建；打 `v*` 标签时再打便携 `.exe`。开发模式曾经把本地 TypeScript 包外置，生产启动会找不到模块，所以主进程现在把 `@keyvault/core` 打进包里。
+仓库同时推 GitHub 和 Gitee。CI 跑 `npm test` 和 Windows 构建；打 `v*` 标签时再打 Windows 安装包。开发模式曾经把本地 TypeScript 包外置，生产启动会找不到模块，所以主进程现在把 `@keyvault/core` 打进包里。单文件 exe 每次启动都要自解压，所以安装后直接运行。
 
 标签功能的手动验收用隔离的 user-data 目录做，避免碰到真实保险库。
 

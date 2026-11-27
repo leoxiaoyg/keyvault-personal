@@ -1,32 +1,87 @@
-import { app, BrowserWindow, ipcMain, clipboard, dialog } from 'electron'
+import { app, BrowserWindow, ipcMain, clipboard, dialog, Menu, Tray, nativeImage } from 'electron'
 import path from 'path'
 import fs from 'fs'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { vaultManager } from './vault-instance'
 import { VaultEntry } from '../common/types'
 import { exportPaperBackup } from './paper-backup'
-import { PaperBackupFormat } from '@keyvault/core'
+import { PaperBackupFormat, toPublicVaultData } from '@keyvault/core'
+import { AppSettings, CloseBehavior, SkinId, getAppSettings, saveAppSettings, skinBackground } from './app-settings'
 
 let mainWindow: BrowserWindow | null = null
+let tray: Tray | null = null
+let isQuitting = false
+
+function getTrayIconPath(): string {
+  const packagedPath = path.join(process.resourcesPath, 'icon.ico')
+  return app.isPackaged ? packagedPath : path.join(__dirname, '../../resources/icon.ico')
+}
+
+function showMainWindow(): void {
+  if (!mainWindow || mainWindow.isDestroyed()) return
+  mainWindow.show()
+  mainWindow.focus()
+}
+
+function createTray(): void {
+  if (tray) return
+  const icon = nativeImage.createFromPath(getTrayIconPath())
+  tray = new Tray(icon.isEmpty() ? nativeImage.createEmpty() : icon)
+  tray.setToolTip('KeyVault Personal')
+  tray.on('click', showMainWindow)
+  tray.setContextMenu(
+    Menu.buildFromTemplate([
+      { label: '显示窗口', click: showMainWindow },
+      { type: 'separator' },
+      {
+        label: '退出程序',
+        click: () => {
+          isQuitting = true
+          app.quit()
+        }
+      }
+    ])
+  )
+}
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 900,
     height: 670,
     show: false,
+    backgroundColor: skinBackground(getAppSettings().skin),
     autoHideMenuBar: true,
-    ...(process.platform === 'linux' ? { icon: path.join(__dirname, '../../resources/icon.png') } : {}),
+    icon:
+      process.platform === 'linux'
+        ? path.join(__dirname, '../../resources/icon.png')
+        : app.isPackaged
+          ? path.join(process.resourcesPath, 'icon.ico')
+          : path.join(__dirname, '../../resources/icon.ico'),
     webPreferences: {
       preload: path.join(__dirname, '../preload/index.js'),
       sandbox: false
     }
   })
 
-  mainWindow.on('ready-to-show', () => {
+  mainWindow.once('ready-to-show', () => {
     mainWindow?.show()
+    setImmediate(createTray)
   })
 
-  mainWindow.on('close', () => {
+  mainWindow.on('close', (event) => {
+    if (isQuitting) {
+      lockVault()
+      return
+    }
+
+    if (getAppSettings().closeBehavior === 'tray') {
+      event.preventDefault()
+      lockVault()
+      mainWindow?.hide()
+      return
+    }
+
+    isQuitting = true
     lockVault()
   })
 
@@ -68,11 +123,15 @@ app.whenReady().then(() => {
     return { success: true }
   })
 
-  ipcMain.handle('vault:get-data', () => vaultManager.getData())
+  ipcMain.handle('vault:get-data', () => toPublicVaultData(vaultManager.getData()))
 
   ipcMain.handle('vault:save-entry', (_, entry: VaultEntry) => vaultManager.saveEntry(entry))
 
   ipcMain.handle('vault:delete-entry', (_, id: string) => vaultManager.deleteEntry(id))
+
+  ipcMain.handle('vault:restore-entry', (_, id: string) => vaultManager.restoreEntry(id))
+
+  ipcMain.handle('vault:purge-entry', (_, id: string) => vaultManager.purgeEntry(id))
 
   ipcMain.handle('vault:export', async () => {
     if (!mainWindow) return { success: false, error: 'No window' }
@@ -127,6 +186,20 @@ app.whenReady().then(() => {
     return exportPaperBackup(mainWindow, vaultManager.getData(), format)
   })
 
+  ipcMain.handle('settings:get', () => getAppSettings())
+
+  ipcMain.handle('settings:set-close-behavior', (_, closeBehavior: CloseBehavior): AppSettings => {
+    return saveAppSettings({ closeBehavior })
+  })
+
+  ipcMain.handle('settings:set-skin', (_, skin: SkinId): AppSettings => {
+    const next = saveAppSettings({ skin })
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.setBackgroundColor(skinBackground(next.skin))
+    }
+    return next
+  })
+
   ipcMain.handle('clipboard:copy', (_, text: string) => {
     clipboard.writeText(text)
     setTimeout(() => {
@@ -152,6 +225,7 @@ function lockVault(): void {
 }
 
 app.on('before-quit', () => {
+  isQuitting = true
   lockVault()
 })
 

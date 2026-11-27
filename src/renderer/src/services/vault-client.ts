@@ -11,6 +11,8 @@ function createElectronVaultClient(): IVaultApi {
     getData: () => window.api.getData(),
     saveEntry: (entry) => window.api.saveEntry(entry),
     deleteEntry: (id) => window.api.deleteEntry(id),
+    restoreEntry: (id) => window.api.restoreEntry(id),
+    purgeEntry: (id) => window.api.purgeEntry(id),
     exportVault: () => window.api.exportVault(),
     importVault: () => window.api.importVault(),
     copyToClipboard: (text) => window.api.copyToClipboard(text),

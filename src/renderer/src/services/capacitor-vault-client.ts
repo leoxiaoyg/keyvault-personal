@@ -1,14 +1,16 @@
 import { registerPlugin } from '@capacitor/core'
-import type { IVaultApi, VaultData, VaultEntry } from '@keyvault/core'
+import type { IVaultApi, PublicVaultData, VaultEntry } from '@keyvault/core'
 
 interface VaultPluginNative {
   exists(): Promise<{ exists: boolean }>
   init(options: { password: string }): Promise<{ success: boolean; error?: string }>
   unlock(options: { password: string }): Promise<{ success: boolean }>
   lock(): Promise<{ success: boolean }>
-  getData(): Promise<{ data: VaultData | null }>
+  getData(): Promise<{ data: PublicVaultData | null }>
   saveEntry(options: { entry: VaultEntry }): Promise<{ success: boolean; error?: string }>
   deleteEntry(options: { id: string }): Promise<{ success: boolean; error?: string }>
+  restoreEntry(options: { id: string }): Promise<{ success: boolean; error?: string }>
+  purgeEntry(options: { id: string }): Promise<{ success: boolean; error?: string }>
   exportVault(): Promise<{ success: boolean; error?: string }>
   importVault(): Promise<{ success: boolean; addedCount?: number; error?: string }>
   copyToClipboard(options: { text: string }): Promise<{ success: boolean }>
@@ -48,6 +50,8 @@ export function createCapacitorVaultClient(): IVaultApi {
     },
     saveEntry: (entry) => VaultNative.saveEntry({ entry }),
     deleteEntry: (id) => VaultNative.deleteEntry({ id }),
+    restoreEntry: (id) => VaultNative.restoreEntry({ id }),
+    purgeEntry: (id) => VaultNative.purgeEntry({ id }),
     exportVault: () => VaultNative.exportVault(),
     importVault: () => VaultNative.importVault(),
     copyToClipboard: async (text) => {

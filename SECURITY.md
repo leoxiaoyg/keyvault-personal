@@ -12,9 +12,9 @@ The master password is not written into the vault file. A wrong password fails G
 
 The desktop app and the Android plugin use the same layout. The app does not upload the vault, and the source tree does not include telemetry or an account service.
 
-Export writes a copy of the encrypted file (`.kvault`). It is not a plaintext dump.
+Export writes a copy of the encrypted file (`.kvault`). It is not a plaintext dump. Deleted entries stay inside that file until they are permanently removed from the trash. The trash view sent to the window contains only the name, address, and username.
 
-Print preview shows every entry in the unlocked vault. Confirming writes a PDF or PNG and then opens the system print dialog. That file and any paper copy are **plaintext**. Anyone who can read them can read the passwords. The app does not encrypt, watermark, or expire those files. Do not put them on cloud drive, email, or chat. Preview itself does not write a file.
+Print preview shows every active entry in the unlocked vault. Entries in the trash are not included. Confirming writes a PDF or PNG and then opens the system print dialog. That file and any paper copy are **plaintext**. Anyone who can read them can read the passwords. The app does not encrypt, watermark, or expire those files. Do not put them on cloud drive, email, or chat. Preview itself does not write a file.
 
 ## What you still have to assume
 

@@ -59,7 +59,7 @@ export function PrintBackupDialog({ data, onClose }: PrintBackupDialogProps) {
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="p-2 text-slate-500 hover:text-white shrink-0"
+            className="p-2 text-slate-500 hover:text-slate-50 shrink-0"
             aria-label="关闭预览"
           >
             <X className="w-6 h-6" />
@@ -90,7 +90,7 @@ export function PrintBackupDialog({ data, onClose }: PrintBackupDialogProps) {
               disabled={busy}
               onClick={() => setFormat('pdf')}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold ${
-                format === 'pdf' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'
+                format === 'pdf' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-slate-50'
               }`}
             >
               PDF
@@ -100,7 +100,7 @@ export function PrintBackupDialog({ data, onClose }: PrintBackupDialogProps) {
               disabled={busy}
               onClick={() => setFormat('png')}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold ${
-                format === 'png' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'
+                format === 'png' ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-slate-50'
               }`}
             >
               图片

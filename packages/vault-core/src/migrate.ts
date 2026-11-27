@@ -7,24 +7,28 @@ type LegacyEntry = Partial<VaultEntry> & {
   password?: string
   notes?: string
   accounts?: Account[]
+  deletedAt?: number
+}
+
+function migrateEntries(entries: unknown): VaultEntry[] {
+  if (!Array.isArray(entries)) return []
+  return entries
+    .filter((entry): entry is LegacyEntry => !!entry && typeof entry === 'object')
+    .map(migrateEntry)
+    .filter((entry): entry is VaultEntry => !!entry.id && !!entry.site)
 }
 
 export function migrateVaultData(parsed: unknown): VaultData {
   if (!parsed || typeof parsed !== 'object') {
-    return { version: 1, entries: [] }
+    return { version: 1, entries: [], trash: [] }
   }
 
-  const data = parsed as { version?: unknown; entries?: unknown }
-  if (!Array.isArray(data.entries)) {
-    return { version: 1, entries: [] }
-  }
+  const data = parsed as { version?: unknown; entries?: unknown; trash?: unknown }
 
   return {
     version: typeof data.version === 'number' ? data.version : 1,
-    entries: data.entries
-      .filter((entry): entry is LegacyEntry => !!entry && typeof entry === 'object')
-      .map(migrateEntry)
-      .filter((entry): entry is VaultEntry => !!entry.id && !!entry.site)
+    entries: migrateEntries(data.entries),
+    trash: migrateEntries(data.trash)
   }
 }
 
@@ -50,6 +54,7 @@ export function migrateEntry(entry: LegacyEntry): VaultEntry {
     category: typeof entry.category === 'string' ? entry.category : '',
     tags: normalizeTags(entry.tags),
     createdAt: typeof entry.createdAt === 'number' ? entry.createdAt : Date.now(),
-    updatedAt: typeof entry.updatedAt === 'number' ? entry.updatedAt : Date.now()
+    updatedAt: typeof entry.updatedAt === 'number' ? entry.updatedAt : Date.now(),
+    ...(typeof entry.deletedAt === 'number' ? { deletedAt: entry.deletedAt } : {})
   }
 }

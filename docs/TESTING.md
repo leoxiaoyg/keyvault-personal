@@ -15,7 +15,7 @@
 
 Desktop production build: `npm run build`.
 
-CI (`.github/workflows/ci.yml`) runs tests on Ubuntu and the desktop build on Windows. A `v*` tag also packages the portable `.exe` and attaches it to the GitHub Release.
+CI (`.github/workflows/ci.yml`) runs tests on Ubuntu and the desktop build on Windows. A `v*` tag also packages the Windows setup program and zip, then attaches both to the GitHub Release.
 
 ## P0 smoke (desktop)
 
@@ -29,6 +29,12 @@ CI (`.github/workflows/ci.yml`) runs tests on Ubuntu and the desktop build on Wi
 8. Click print. The preview lists every site, including passwords, and no file is created yet. Cancel. Confirm no new PDF or PNG appeared.
 9. Open print again. Confirm as PDF, cancel the save dialog. Still no file. Confirm again, save a PDF, then cancel the system print dialog. The PDF exists and contains the passwords in plaintext.
 10. Repeat confirm as PNG for a short vault. The image is readable. Close the vault; print is gone until unlock.
+11. Switch between card and list views. The same filtered entries remain visible.
+12. Open an entry's detail view. Confirm site, tags, accounts, bindings, notes, password reveal, and copy work without opening the edit form. Close it without changing data.
+13. Open Settings and select Exit. Close the window; the process exits.
+14. Open Settings and select Minimize to system tray. Close the window; the window hides, the vault locks, and the tray menu can show the window or exit the app.
+15. Open Settings and switch between Paper and Night. The list, dialogs, and unlock screen follow the same skin. Restart the app; the choice remains.
+16. Delete an entry and cancel the confirmation. The entry stays. Confirm it. The entry leaves the list and appears in the trash with only its name, address, and username. Restore it and confirm the password is visible again. Permanently delete another trashed entry and confirm it is gone after restart.
 
 ## P0 smoke (Android, still experimental)
 

@@ -1,4 +1,4 @@
-import { VaultData, VaultEntry } from './types'
+import { PublicVaultData, VaultEntry } from './types'
 
 export interface OpResult {
   success: boolean
@@ -21,9 +21,11 @@ export interface IVaultApi {
   initVault(password: string): Promise<OpResult>
   unlockVault(password: string): Promise<OpResult>
   lockVault(): Promise<OpResult>
-  getData(): Promise<VaultData | null>
+  getData(): Promise<PublicVaultData | null>
   saveEntry(entry: VaultEntry): Promise<OpResult>
   deleteEntry(id: string): Promise<OpResult>
+  restoreEntry(id: string): Promise<OpResult>
+  purgeEntry(id: string): Promise<OpResult>
   exportVault(): Promise<ExportResult>
   importVault(): Promise<ImportResult>
   copyToClipboard(text: string): Promise<boolean>

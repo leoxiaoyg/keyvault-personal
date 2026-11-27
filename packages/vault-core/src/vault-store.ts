@@ -20,7 +20,7 @@ export class VaultStore {
   public init(password: string): void {
     const salt = this.security.generateSalt()
     this.security.unlock(password, salt)
-    this.cachedData = { version: 1, entries: [] }
+    this.cachedData = { version: 1, entries: [], trash: [] }
     this.save(salt)
   }
 

@@ -53,6 +53,7 @@ export class VaultManager {
     } else {
       data.entries.push(normalized)
     }
+    data.trash = (data.trash || []).filter((entry) => entry.id !== normalized.id)
 
     this.store.save()
     return { success: true }
@@ -64,7 +65,48 @@ export class VaultManager {
     const data = this.store.getData()
     if (!data) return { success: false, error: 'No data' }
 
-    data.entries = data.entries.filter((e) => e.id !== id)
+    const index = data.entries.findIndex((entry) => entry.id === id)
+    if (index < 0) return { success: false, error: 'Not found' }
+
+    const [entry] = data.entries.splice(index, 1)
+    data.trash = data.trash || []
+    data.trash = data.trash.filter((item) => item.id !== id)
+    data.trash.unshift({ ...entry, deletedAt: Date.now() })
+    this.store.save()
+    return { success: true }
+  }
+
+  public restoreEntry(id: string): { success: boolean; error?: string } {
+    if (this.security.isLocked()) return { success: false, error: 'Locked' }
+
+    const data = this.store.getData()
+    if (!data) return { success: false, error: 'No data' }
+
+    const index = (data.trash || []).findIndex((entry) => entry.id === id)
+    if (index < 0) return { success: false, error: 'Not found' }
+
+    const [entry] = data.trash.splice(index, 1)
+    const restored = { ...entry, updatedAt: Date.now() }
+    delete restored.deletedAt
+    const existing = data.entries.findIndex((item) => item.id === restored.id)
+    if (existing > -1) {
+      data.entries[existing] = restored
+    } else {
+      data.entries.push(restored)
+    }
+    this.store.save()
+    return { success: true }
+  }
+
+  public purgeEntry(id: string): { success: boolean; error?: string } {
+    if (this.security.isLocked()) return { success: false, error: 'Locked' }
+
+    const data = this.store.getData()
+    if (!data) return { success: false, error: 'No data' }
+
+    const before = (data.trash || []).length
+    data.trash = (data.trash || []).filter((entry) => entry.id !== id)
+    if (data.trash.length === before) return { success: false, error: 'Not found' }
     this.store.save()
     return { success: true }
   }

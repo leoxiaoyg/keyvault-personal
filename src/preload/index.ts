@@ -10,10 +10,16 @@ const api = {
   getData: () => ipcRenderer.invoke('vault:get-data'),
   saveEntry: (entry: any) => ipcRenderer.invoke('vault:save-entry', entry),
   deleteEntry: (id: string) => ipcRenderer.invoke('vault:delete-entry', id),
+  restoreEntry: (id: string) => ipcRenderer.invoke('vault:restore-entry', id),
+  purgeEntry: (id: string) => ipcRenderer.invoke('vault:purge-entry', id),
   exportVault: () => ipcRenderer.invoke('vault:export'),
   importVault: () => ipcRenderer.invoke('vault:import'),
   exportPaperBackup: (options: { format: 'pdf' | 'png' }) =>
     ipcRenderer.invoke('vault:export-paper-backup', options.format),
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  setCloseBehavior: (closeBehavior: 'exit' | 'tray') =>
+    ipcRenderer.invoke('settings:set-close-behavior', closeBehavior),
+  setSkin: (skin: 'night' | 'paper') => ipcRenderer.invoke('settings:set-skin', skin),
   copyToClipboard: (text: string) => ipcRenderer.invoke('clipboard:copy', text),
   onLocked: (callback: () => void) => ipcRenderer.on('vault:locked-event', () => callback())
 }

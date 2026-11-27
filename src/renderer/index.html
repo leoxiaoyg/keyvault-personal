@@ -8,8 +8,18 @@
     />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#020617" />
+    <meta name="theme-color" content="#f4f7fb" />
     <title>KeyVault Personal</title>
+    <script>
+      try {
+        var skin = localStorage.getItem('keyvault-skin')
+        document.documentElement.dataset.skin = skin === 'night' ? 'night' : 'paper'
+        var theme = document.querySelector('meta[name="theme-color"]')
+        if (theme) theme.setAttribute('content', skin === 'night' ? '#020617' : '#f4f7fb')
+      } catch (e) {
+        document.documentElement.dataset.skin = 'paper'
+      }
+    </script>
     <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
     <meta
       http-equiv="Content-Security-Policy"

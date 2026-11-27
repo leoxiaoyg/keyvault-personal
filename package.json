@@ -1,6 +1,6 @@
 {
   "name": "keyvault-personal",
-  "version": "1.2.0",
+  "version": "1.2.3",
   "description": "A secure local-first personal password manager.",
   "main": "./out/main/index.js",
   "workspaces": [
@@ -25,9 +25,32 @@
     "files": [
       "out/**/*"
     ],
+    "extraResources": [
+      {
+        "from": "resources/icon.ico",
+        "to": "icon.ico"
+      }
+    ],
     "win": {
-      "target": "portable",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "zip",
+          "arch": ["x64"]
+        }
+      ],
       "icon": "resources/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "KeyVault Personal"
     }
   },
   "keywords": [
@@ -55,28 +78,28 @@
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {
+    "@capacitor/core": "^7.2.0",
+    "@keyvault/core": "file:packages/vault-core",
     "@tailwindcss/postcss": "^4.2.2",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.1",
     "autoprefixer": "^10.5.0",
+    "clsx": "^2.1.1",
     "electron": "^41.2.1",
     "electron-builder": "^26.8.1",
-    "postcss": "^8.5.10",
-    "tailwindcss": "^4.2.2",
-    "typescript": "^6.0.3"
-  },
-  "dependencies": {
-    "@electron-toolkit/preload": "^3.0.2",
-    "@electron-toolkit/utils": "^4.0.0",
-    "@keyvault/core": "file:packages/vault-core",
-    "@capacitor/core": "^7.2.0",
-    "@vitejs/plugin-react": "^6.0.1",
-    "clsx": "^2.1.1",
     "electron-vite": "^5.0.0",
     "lucide-react": "^1.8.0",
+    "postcss": "^8.5.10",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
     "tailwind-merge": "^3.5.0",
+    "tailwindcss": "^4.2.2",
+    "typescript": "^6.0.3",
     "vite": "^8.0.9"
+  },
+  "dependencies": {
+    "@electron-toolkit/preload": "^3.0.2",
+    "@electron-toolkit/utils": "^4.0.0"
   }
 }

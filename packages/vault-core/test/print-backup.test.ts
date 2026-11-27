@@ -48,6 +48,27 @@ function sampleData(): VaultData {
         createdAt: 1,
         updatedAt: 1
       }
+    ],
+    trash: [
+      {
+        id: 'trash-1',
+        site: 'Hidden',
+        url: 'https://hidden.example',
+        accounts: [
+          {
+            id: 't1',
+            username: 'hidden-user',
+            password: 'trash-secret',
+            bindings: [],
+            notes: 'trash-note'
+          }
+        ],
+        category: '',
+        tags: [],
+        createdAt: 1,
+        updatedAt: 1,
+        deletedAt: 2
+      }
     ]
   }
 }
@@ -79,6 +100,8 @@ describe('print backup', () => {
     assert.match(html, /这是明文备份/)
     assert.match(html, /night shift/)
     assert.match(html, /Phone/)
+    assert.doesNotMatch(html, /trash-secret/)
+    assert.doesNotMatch(html, /Hidden/)
   })
 
   it('escapes quotes and names the backup file by local date', () => {

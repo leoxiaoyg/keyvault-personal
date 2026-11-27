@@ -35,7 +35,7 @@ class ErrorBoundary extends Component<Props, State> {
             <div className="inline-flex items-center justify-center p-4 bg-red-500/10 rounded-full mb-6">
               <AlertTriangle className="w-12 h-12 text-red-500" />
             </div>
-            <h1 className="text-2xl font-bold text-white mb-2">Something went wrong</h1>
+            <h1 className="text-2xl font-bold text-slate-50 mb-2">Something went wrong</h1>
             <p className="text-slate-400 mb-6">
               The application encountered an unexpected error and cannot continue.
             </p>

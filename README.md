@@ -19,11 +19,15 @@ If you lose the master password, the data cannot be recovered. That is by design
 - **Memory safety** — after unlocking, the master key lives only in memory and is **zeroized** (physically wiped) on lock or exit.
 - **Penetrating search** — one search box across site names, usernames, and binding attributes.
 - **Tag organization** — add up to three tags per entry, choose from existing tags or create new ones, then filter the list by tag.
+- **Flexible views** — switch between card and list views, and open a read-only detail view without entering edit mode.
+- **Close behavior** — choose whether closing the window exits or minimizes to the system tray; tray mode locks the vault first.
+- **Skins** — switch between Paper and Night in Settings. Paper is the default.
+- **Trash** — delete asks for confirmation, then moves the entry to the trash. Trash shows only the name, address, and username. Passwords are visible again only after restore. Trash can also permanently delete an entry.
 - **Clipboard hygiene** — copied passwords are cleared from the system clipboard after 30 seconds.
 - **Lock protection** — lock manually, or close the window; re-open always requires the master password.
 - **Pure local storage** — the vault file is stored in the app data directory, with manual **export / import** (`.kvault`) for backup and cross-device migration.
 - **Paper backup** — Print opens a preview of every entry. Confirming writes a PDF or PNG, then the system print dialog. This file is plaintext; keep it offline.
-- **Portable** — ships as a single portable `.exe`, no installer required.
+- **Windows setup** — run the setup program once. It adds Start menu and desktop shortcuts. Later launches open the installed app directly.
 
 ## Security Model
 
@@ -47,7 +51,7 @@ Limits, and what this app does not protect against, are in [SECURITY.md](SECURIT
 
 | Platform | Status |
 |---|---|
-| Windows portable `.exe` | Supported |
+| Windows setup program | Supported |
 | Android | Experimental — same vault format, real-device interop still open |
 | macOS / Linux | Source builds only |
 
@@ -88,9 +92,11 @@ npm run dev
 # 4. Build production bundle
 npm run build
 
-# 5. Package a portable Windows .exe
+# 5. Package the Windows setup program
 npm run package
-# → dist/KeyVault Personal 1.2.0.exe
+# → dist/KeyVault Personal Setup 1.2.3.exe
+# → dist/win-unpacked/KeyVault Personal.exe
+# → dist/KeyVault Personal-1.2.3-win.zip
 ```
 
 ### Android (experimental)

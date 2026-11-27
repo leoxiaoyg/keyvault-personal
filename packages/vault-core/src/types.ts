@@ -21,11 +21,27 @@ export interface VaultEntry {
   tags: string[]
   createdAt: number
   updatedAt: number
+  deletedAt?: number
 }
 
 export interface VaultData {
   version: number
   entries: VaultEntry[]
+  trash: VaultEntry[]
+}
+
+export interface TrashItem {
+  id: string
+  site: string
+  url: string
+  usernames: string[]
+  deletedAt: number
+}
+
+export interface PublicVaultData {
+  version: number
+  entries: VaultEntry[]
+  trash: TrashItem[]
 }
 
 export interface AppState {

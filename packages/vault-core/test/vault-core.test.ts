@@ -3,6 +3,8 @@ import { describe, it } from 'node:test'
 import { CRYPTO_CONSTANTS, SecurityManager } from '../src/crypto'
 import { VaultEntry } from '../src/types'
 import { AUTH_TAG_LENGTH, HEADER_LENGTH, IV_LENGTH, SALT_LENGTH, parseVaultFile } from '../src/vault-format'
+import { migrateVaultData } from '../src/migrate'
+import { toPublicVaultData } from '../src/trash'
 import { VaultManager } from '../src/vault-manager'
 import { VaultStore } from '../src/vault-store'
 import { normalizeTags } from '../src/tag-utils'
@@ -149,7 +151,8 @@ describe('Tags', () => {
       entries: [{
         ...makeEntry('legacy', 'legacy'),
         tags: undefined as unknown as string[]
-      }]
+      }],
+      trash: []
     })
     store.save()
 
@@ -317,5 +320,54 @@ describe('VaultManager', () => {
     const result = current.manager.importMerge(other.storage.read(VAULT_PATH))
     assert.equal(result.success, false)
     assert.equal(current.manager.getData()?.entries.length, 1)
+  })
+
+  it('moves a deleted entry into the trash and keeps the password out of the public view', () => {
+    const { storage, manager } = openVault()
+    manager.init(PASSWORD)
+    manager.saveEntry(makeEntry('1', 'mail'))
+
+    const deleted = manager.deleteEntry('1')
+    assert.equal(deleted.success, true)
+    assert.equal(manager.getData()?.entries.length, 0)
+    assert.equal(manager.getData()?.trash[0].accounts[0].password, 'secret')
+
+    const pub = toPublicVaultData(manager.getData())
+    assert.equal(pub?.trash[0].site, 'mail')
+    assert.equal(pub?.trash[0].url, 'https://mail.example')
+    assert.deepEqual(pub?.trash[0].usernames, ['user'])
+    assert.equal(JSON.stringify(pub?.trash).includes('secret'), false)
+
+    const reopened = openVault(storage)
+    assert.equal(reopened.manager.unlock(PASSWORD), true)
+    assert.equal(reopened.manager.getData()?.trash[0].accounts[0].password, 'secret')
+  })
+
+  it('restores a trashed entry and can purge it', () => {
+    const { manager } = openVault()
+    manager.init(PASSWORD)
+    manager.saveEntry(makeEntry('1', 'mail'))
+    manager.deleteEntry('1')
+
+    const restored = manager.restoreEntry('1')
+    assert.equal(restored.success, true)
+    assert.equal(manager.getData()?.trash.length, 0)
+    assert.equal(manager.getData()?.entries[0].accounts[0].password, 'secret')
+    assert.equal(manager.getData()?.entries[0].deletedAt, undefined)
+
+    manager.deleteEntry('1')
+    const purged = manager.purgeEntry('1')
+    assert.equal(purged.success, true)
+    assert.equal(manager.getData()?.entries.length, 0)
+    assert.equal(manager.getData()?.trash.length, 0)
+  })
+
+  it('loads a vault saved before trash existed', () => {
+    const migrated = migrateVaultData({
+      version: 1,
+      entries: [{ id: '1', site: 'mail', username: 'user', password: 'secret' }]
+    })
+    assert.equal(migrated.trash.length, 0)
+    assert.equal(migrated.entries[0].accounts[0].password, 'secret')
   })
 })

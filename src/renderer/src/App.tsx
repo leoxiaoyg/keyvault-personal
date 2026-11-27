@@ -22,12 +22,20 @@ import {
   Download,
   Upload,
   AlertTriangle,
-  Printer
+  Printer,
+  Grid2X2,
+  List,
+  Settings
 } from 'lucide-react'
-import { VaultEntry, Account, Binding, normalizeTags } from '@keyvault/core'
+import { VaultEntry, Account, Binding, PublicVaultData, normalizeTags } from '@keyvault/core'
 import { getVaultClient } from '@renderer/services/vault-client'
 import { useIsMobileLayout, useIsNativeApp } from '@renderer/hooks/usePlatform'
 import { PrintBackupDialog } from '@renderer/PrintBackupDialog'
+import { EntryDetailDialog } from '@renderer/EntryDetailDialog'
+import { SettingsDialog } from '@renderer/SettingsDialog'
+import { ConfirmDialog } from '@renderer/ConfirmDialog'
+import { TrashDialog } from '@renderer/TrashDialog'
+import { applySkin } from '@renderer/skin'
 
 const vault = getVaultClient()
 
@@ -47,7 +55,7 @@ function App() {
   const [isLocked, setIsLocked] = useState(true)
   const [hasVault, setHasVault] = useState(false)
   const [password, setPassword] = useState('')
-  const [data, setData] = useState<{ version: number; entries: VaultEntry[] } | null>(null)
+  const [data, setData] = useState<PublicVaultData | null>(null)
   const [search, setSearch] = useState('')
   const [editingEntry, setEditingEntry] = useState<Partial<VaultEntry> | null>(null)
   const [selectedTag, setSelectedTag] = useState('')
@@ -57,13 +65,26 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [showPrintPreview, setShowPrintPreview] = useState(false)
+  const [detailEntry, setDetailEntry] = useState<VaultEntry | null>(null)
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid')
+  const [showSettings, setShowSettings] = useState(false)
+  const [showTrash, setShowTrash] = useState(false)
+  const [pendingDelete, setPendingDelete] = useState<VaultEntry | null>(null)
+  const [pendingPurge, setPendingPurge] = useState<PublicVaultData['trash'][number] | null>(null)
 
   useEffect(() => {
+    if (window.api?.getSettings) {
+      void window.api.getSettings().then(settings => applySkin(settings.skin))
+    }
     checkVault()
     vault.onLocked(() => {
       setIsLocked(true)
       setData(null)
       setShowPrintPreview(false)
+      setDetailEntry(null)
+      setShowTrash(false)
+      setPendingDelete(null)
+      setPendingPurge(null)
     })
   }, [])
 
@@ -93,7 +114,7 @@ function App() {
     if (success) {
       setHasVault(true)
       setIsLocked(false)
-      setData({ version: 1, entries: [] })
+      setData({ version: 1, entries: [], trash: [] })
       setPassword('')
     } else {
       setError(error || 'Failed to initialize')
@@ -147,13 +168,32 @@ function App() {
     }
   }
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this entry?')) return
+  const refreshData = async () => {
+    setData(await vault.getData())
+  }
+
+  const confirmDelete = async () => {
+    if (!pendingDelete) return
+    const id = pendingDelete.id
     const { success } = await vault.deleteEntry(id)
     if (success) {
-      const updatedData = await vault.getData()
-      setData(updatedData)
+      if (detailEntry?.id === id) setDetailEntry(null)
+      if (editingEntry?.id === id) setEditingEntry(null)
+      await refreshData()
     }
+    setPendingDelete(null)
+  }
+
+  const confirmRestore = async (id: string) => {
+    const { success } = await vault.restoreEntry(id)
+    if (success) await refreshData()
+  }
+
+  const confirmPurge = async () => {
+    if (!pendingPurge) return
+    const { success } = await vault.purgeEntry(pendingPurge.id)
+    if (success) await refreshData()
+    setPendingPurge(null)
   }
 
   const togglePassword = (id: string) => {
@@ -389,7 +429,7 @@ function App() {
           </div>
           <button
             onClick={() => vault.lockVault()}
-            className="md:hidden p-2.5 hover:bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors shrink-0"
+            className="md:hidden p-2.5 hover:bg-slate-800 rounded-full text-slate-400 hover:text-slate-50 transition-colors shrink-0"
             title="Lock Vault"
             aria-label="Lock Vault"
           >
@@ -412,7 +452,7 @@ function App() {
           <div className="flex items-center gap-1 sm:gap-2 md:gap-4 shrink-0">
             <button
               onClick={() => vault.lockVault()}
-              className="hidden md:flex p-2 hover:bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors"
+              className="hidden md:flex p-2 hover:bg-slate-800 rounded-full text-slate-400 hover:text-slate-50 transition-colors"
               title="Lock Vault"
               aria-label="Lock Vault"
             >
@@ -421,8 +461,54 @@ function App() {
             <div className="hidden md:block h-6 w-px bg-slate-800" />
             {!isNative && (
               <button
+                onClick={() => setShowSettings(true)}
+                className="p-2.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-50 md:p-2"
+                title="设置"
+                aria-label="设置"
+              >
+                <Settings className="h-5 w-5" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowTrash(true)}
+              className="relative p-2.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-50 md:p-2"
+              title="回收站"
+              aria-label="回收站"
+            >
+              <Trash2 className="h-5 w-5" />
+              {(data?.trash.length ?? 0) > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-slate-700 px-1 text-center text-[10px] leading-4 text-slate-50">
+                  {data?.trash.length}
+                </span>
+              )}
+            </button>
+            <div className="flex items-center rounded-lg bg-slate-950 p-0.5" aria-label="切换视图">
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                className={`rounded-md p-2 ${viewMode === 'grid' ? 'bg-slate-700 text-slate-50' : 'text-slate-500 hover:text-slate-50'}`}
+                title="卡片视图"
+                aria-label="卡片视图"
+                aria-pressed={viewMode === 'grid'}
+              >
+                <Grid2X2 className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('list')}
+                className={`rounded-md p-2 ${viewMode === 'list' ? 'bg-slate-700 text-slate-50' : 'text-slate-500 hover:text-slate-50'}`}
+                title="列表视图"
+                aria-label="列表视图"
+                aria-pressed={viewMode === 'list'}
+              >
+                <List className="h-4 w-4" />
+              </button>
+            </div>
+            {!isNative && (
+              <button
                 onClick={() => setShowPrintPreview(true)}
-                className="p-2.5 md:p-2 hover:bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors"
+                className="p-2.5 md:p-2 hover:bg-slate-800 rounded-full text-slate-400 hover:text-slate-50 transition-colors"
                 title="打印预览（明文备份）"
                 aria-label="打印预览"
               >
@@ -431,7 +517,7 @@ function App() {
             )}
             <button
               onClick={handleExport}
-              className="p-2.5 md:p-2 hover:bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors"
+              className="p-2.5 md:p-2 hover:bg-slate-800 rounded-full text-slate-400 hover:text-slate-50 transition-colors"
               title="Export Backup (.kvault)"
               aria-label="Export Backup"
             >
@@ -439,7 +525,7 @@ function App() {
             </button>
             <button
               onClick={handleImport}
-              className="p-2.5 md:p-2 hover:bg-slate-800 rounded-full text-slate-400 hover:text-white transition-colors"
+              className="p-2.5 md:p-2 hover:bg-slate-800 rounded-full text-slate-400 hover:text-slate-50 transition-colors"
               title="Import Backup (.kvault)"
               aria-label="Import Backup"
             >
@@ -465,7 +551,7 @@ function App() {
               type="button"
               onClick={() => setSelectedTag('')}
               className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-                !selectedTag ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-white'
+                !selectedTag ? 'bg-blue-600 text-white' : 'bg-slate-800 text-slate-400 hover:text-slate-50'
               }`}
             >
               全部
@@ -478,7 +564,7 @@ function App() {
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                   selectedTag.toLowerCase() === tag.toLowerCase()
                     ? 'bg-blue-600 text-white'
-                    : 'bg-slate-800 text-slate-400 hover:text-white'
+                    : 'bg-slate-800 text-slate-400 hover:text-slate-50'
                 }`}
               >
                 {tag}
@@ -504,11 +590,11 @@ function App() {
             )}
           </div>
         ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
+        <div className={viewMode === 'grid' ? 'grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3' : 'space-y-3'}>
           {filteredEntries.map((entry: VaultEntry) => (
-            <div key={entry.id} className="bg-slate-900 border border-slate-800 rounded-xl hover:border-slate-700 transition-all group overflow-hidden min-w-0">
+            <div key={entry.id} className={`group min-w-0 overflow-hidden rounded-xl border border-slate-800 bg-slate-900 transition-all hover:border-slate-700 ${viewMode === 'list' ? 'md:flex md:items-start' : ''}`}>
               {/* Card Header */}
-              <div className="p-4 md:p-5 border-b border-slate-800 flex items-start justify-between gap-2 bg-slate-900/50 min-w-0">
+              <div className={`flex min-w-0 items-start justify-between gap-2 border-b border-slate-800 bg-slate-900/50 p-4 md:p-5 ${viewMode === 'list' ? 'md:w-80 md:shrink-0 md:border-b-0 md:border-r' : ''}`}>
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div className="w-10 h-10 md:w-12 md:h-12 bg-blue-500/10 rounded-xl flex items-center justify-center shrink-0">
                     <Key className="w-5 h-5 md:w-6 md:h-6 text-blue-500" />
@@ -528,16 +614,24 @@ function App() {
                     )}
                   </div>
                 </div>
-                <div className="flex gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity shrink-0">
+                <div className="flex shrink-0 gap-1 opacity-100 transition-opacity">
+                  <button
+                    onClick={() => setDetailEntry(entry)}
+                    className="rounded-lg p-2.5 text-slate-400 hover:bg-slate-800 hover:text-slate-50 md:p-2"
+                    aria-label="查看详情"
+                    title="查看详情"
+                  >
+                    <Eye className="h-4 w-4" />
+                  </button>
                   <button
                     onClick={() => startEditEntry(entry)}
-                    className="p-2.5 md:p-2 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-white"
+                    className="p-2.5 md:p-2 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-slate-50"
                     aria-label="Edit entry"
                   >
                     <Edit className="w-4 h-4" />
                   </button>
                   <button
-                    onClick={() => handleDelete(entry.id)}
+                    onClick={() => setPendingDelete(entry)}
                     className="p-2.5 md:p-2 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-red-500"
                     aria-label="Delete entry"
                   >
@@ -562,7 +656,7 @@ function App() {
               )}
               
               {/* Accounts List */}
-              <div className="divide-y divide-slate-800">
+              <div className={`divide-y divide-slate-800 ${viewMode === 'list' ? 'min-w-0 flex-1' : ''}`}>
                 {entry.accounts.map((acc) => (
                   <div key={acc.id} className="p-3 md:p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2 min-w-0">
@@ -572,7 +666,7 @@ function App() {
                       </div>
                       <button
                         onClick={() => toggleAccount(acc.id)}
-                        className="p-2 text-slate-500 hover:text-white transition-colors shrink-0"
+                        className="p-2 text-slate-500 hover:text-slate-50 transition-colors shrink-0"
                         aria-label="Toggle account details"
                       >
                         {expandedAccounts[acc.id] ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -640,13 +734,49 @@ function App() {
         <PrintBackupDialog data={data} onClose={() => setShowPrintPreview(false)} />
       )}
 
+      {detailEntry && (
+        <EntryDetailDialog
+          entry={detailEntry}
+          onClose={() => setDetailEntry(null)}
+          onCopy={text => vault.copyToClipboard(text)}
+        />
+      )}
+
+      {showSettings && <SettingsDialog onClose={() => setShowSettings(false)} />}
+      {showTrash && (
+        <TrashDialog
+          items={data?.trash || []}
+          onClose={() => setShowTrash(false)}
+          onRestore={(id) => void confirmRestore(id)}
+          onPurge={setPendingPurge}
+        />
+      )}
+      {pendingDelete && (
+        <ConfirmDialog
+          title="移入回收站"
+          body={`「${pendingDelete.site}」会从列表移走。回收站里只能看到名称、地址和用户名，还原之后才能查看密码。`}
+          confirmLabel="移入回收站"
+          onCancel={() => setPendingDelete(null)}
+          onConfirm={() => void confirmDelete()}
+        />
+      )}
+      {pendingPurge && (
+        <ConfirmDialog
+          title="彻底删除"
+          body={`「${pendingPurge.site}」会从保险库里清掉，无法还原。`}
+          confirmLabel="彻底删除"
+          onCancel={() => setPendingPurge(null)}
+          onConfirm={() => void confirmPurge()}
+        />
+      )}
+
       {/* Edit Modal — full screen on mobile */}
       {editingEntry && (
         <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-end md:items-center justify-center md:p-4 z-50">
           <div className="w-full h-full md:h-auto md:max-h-[90vh] md:max-w-2xl bg-slate-900 md:border border-slate-800 md:rounded-2xl shadow-2xl overflow-hidden flex flex-col">
             <div className="px-4 py-3 md:px-6 md:py-4 border-b border-slate-800 bg-slate-900/50 flex justify-between items-center shrink-0 pt-[max(0.75rem,env(safe-area-inset-top))]">
               <h2 className="text-lg md:text-xl font-bold truncate pr-2">{editingEntry.id ? '编辑条目' : '新建条目'}</h2>
-              <button onClick={() => { setEditingEntry(null); setError(''); }} className="p-2 text-slate-500 hover:text-white shrink-0" aria-label="Close">
+              <button onClick={() => { setEditingEntry(null); setError(''); }} className="p-2 text-slate-500 hover:text-slate-50 shrink-0" aria-label="Close">
                 <X className="w-6 h-6" />
               </button>
             </div>
@@ -685,7 +815,7 @@ function App() {
                   {(editingEntry.tags || []).map(tag => (
                     <span key={tag} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-blue-500/10 text-blue-400 text-xs">
                       {tag}
-                      <button type="button" onClick={() => removeTag(tag)} className="hover:text-white" aria-label={`Remove ${tag}`}>
+                      <button type="button" onClick={() => removeTag(tag)} className="hover:text-slate-50" aria-label={`Remove ${tag}`}>
                         <X className="w-3 h-3" />
                       </button>
                     </span>
@@ -713,7 +843,7 @@ function App() {
                     {availableTags
                       .filter(tag => !(editingEntry.tags || []).some(existing => existing.toLowerCase() === tag.toLowerCase()))
                       .map(tag => (
-                        <button type="button" key={tag} onClick={() => addTag(tag)} className="px-2.5 py-1 rounded-full border border-slate-800 text-slate-500 text-xs hover:text-white hover:border-slate-600">
+                        <button type="button" key={tag} onClick={() => addTag(tag)} className="px-2.5 py-1 rounded-full border border-slate-800 text-slate-500 text-xs hover:text-slate-50 hover:border-slate-600">
                           + {tag}
                         </button>
                       ))}
@@ -838,7 +968,7 @@ function App() {
                 <button
                   type="button"
                   onClick={() => { setEditingEntry(null); setError(''); }}
-                  className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-white font-semibold rounded-lg transition-colors min-h-[48px]"
+                  className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-50 font-semibold rounded-lg transition-colors min-h-[48px]"
                 >
                   取消
                 </button>
