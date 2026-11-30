@@ -73,6 +73,11 @@ export class VaultStore {
     this.cachedData = null
   }
 
+  public removeFile(): void {
+    this.cachedData = null
+    this.storage.remove(this.filePath)
+  }
+
   public getFilePath(): string {
     return this.filePath
   }

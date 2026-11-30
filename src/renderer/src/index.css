@@ -43,6 +43,57 @@ body {
   height: 100dvh;
 }
 
+html[data-shell='phone'] {
+  --kv-top: 0px;
+  --kv-right: 0px;
+  --kv-nav: 0px;
+  --kv-keyboard: 0px;
+  --kv-left: 0px;
+}
+
+html[data-shell='phone'],
+html[data-shell='phone'] body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+html[data-shell='phone'] #root {
+  height: 100%;
+  margin: 0;
+  box-sizing: border-box;
+  padding-top: var(--kv-pad-top, 0px);
+  padding-bottom: var(--kv-pad-bottom, 0px);
+}
+
+html[data-shell='phone'] .phone-auth {
+  overflow: hidden;
+}
+
+html[data-keyboard='open'] .phone-auth > div {
+  align-items: flex-end;
+}
+
+html[data-shell='phone'] input,
+html[data-shell='phone'] textarea {
+  font-size: 16px;
+}
+
+html[data-shell='phone'] [data-phone-fullscreen] {
+  align-items: stretch;
+  padding: 0;
+  top: var(--kv-pad-top, 0px);
+  bottom: var(--kv-pad-bottom, 0px);
+  height: auto;
+}
+
+html[data-shell='phone'] [data-phone-fullscreen] > * {
+  height: 100%;
+  max-width: none;
+  border-radius: 0;
+}
+
 /* Prevent iOS zoom on input focus */
 @media (pointer: coarse) {
   input[type="text"],

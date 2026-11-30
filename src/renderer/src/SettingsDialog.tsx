@@ -6,15 +6,21 @@ type CloseBehavior = 'exit' | 'tray'
 
 interface SettingsDialogProps {
   onClose: () => void
+  onErase: () => void
+  native?: boolean
 }
 
-export function SettingsDialog({ onClose }: SettingsDialogProps) {
+export function SettingsDialog({ onClose, onErase, native = false }: SettingsDialogProps) {
   const [closeBehavior, setCloseBehavior] = useState<CloseBehavior>('exit')
   const [skin, setSkin] = useState<SkinId>(readStoredSkin)
   const [saving, setSaving] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
+    if (native) {
+      setSaving(false)
+      return
+    }
     void window.api.getSettings()
       .then(settings => {
         setCloseBehavior(settings.closeBehavior)
@@ -26,7 +32,7 @@ export function SettingsDialog({ onClose }: SettingsDialogProps) {
         setError('读取设置失败')
         setSaving(false)
       })
-  }, [])
+  }, [native])
 
   const updateCloseBehavior = async (value: CloseBehavior) => {
     setCloseBehavior(value)
@@ -56,7 +62,7 @@ export function SettingsDialog({ onClose }: SettingsDialogProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm md:items-center md:p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm md:items-center md:p-4" data-phone-fullscreen={native ? '' : undefined}>
       <div className="w-full overflow-hidden bg-slate-900 shadow-2xl md:max-w-lg md:rounded-2xl md:border md:border-slate-800">
         <div className="flex items-center justify-between border-b border-slate-800 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-6 md:py-4">
           <div className="flex items-center gap-2">
@@ -69,6 +75,7 @@ export function SettingsDialog({ onClose }: SettingsDialogProps) {
         </div>
 
         <div className="space-y-4 p-4 md:p-6">
+          {!native && <>
           <div>
             <h3 className="font-semibold text-slate-200">皮肤</h3>
           </div>
@@ -124,6 +131,18 @@ export function SettingsDialog({ onClose }: SettingsDialogProps) {
           </label>
           {saving && <p className="text-xs text-slate-600">正在保存…</p>}
           {error && <p className="text-sm text-red-400">{error}</p>}
+          </>}
+          <div className="rounded-xl border border-red-950 p-4">
+            <h3 className="font-semibold text-red-300">清除全部数据</h3>
+            <p className="mt-1 text-sm leading-6 text-slate-500">删除全部条目和主密码，回到重新设置主密码的状态。清除前会再确认一次。</p>
+            <button
+              type="button"
+              onClick={onErase}
+              className="mt-3 min-h-11 rounded-lg border border-red-800 px-4 font-semibold text-red-300"
+            >
+              清除全部数据
+            </button>
+          </div>
         </div>
 
         <div className="flex justify-end border-t border-slate-800 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">

@@ -62,8 +62,11 @@ export class SecurityManager {
 
   public decrypt(encrypted: string, iv: string, authTag: string): string {
     if (!this.masterKey) throw new Error('Vault is locked')
+    return this.decryptWithKey(this.masterKey, encrypted, iv, authTag)
+  }
 
-    const decipher = crypto.createDecipheriv(ALGORITHM, this.masterKey, Buffer.from(iv, 'hex'))
+  public decryptWithKey(key: Buffer, encrypted: string, iv: string, authTag: string): string {
+    const decipher = crypto.createDecipheriv(ALGORITHM, key, Buffer.from(iv, 'hex'))
     decipher.setAuthTag(Buffer.from(authTag, 'hex'))
 
     let decrypted = decipher.update(encrypted, 'hex', 'utf8')

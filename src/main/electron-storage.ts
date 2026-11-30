@@ -19,4 +19,10 @@ export class NodeFileStorage implements IFileStorage {
   public copy(from: string, to: string): void {
     fs.copyFileSync(from, to)
   }
+
+  public remove(filePath: string): void {
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath)
+    const tmpFile = `${filePath}.tmp`
+    if (fs.existsSync(tmpFile)) fs.unlinkSync(tmpFile)
+  }
 }

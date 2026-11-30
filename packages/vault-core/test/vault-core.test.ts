@@ -238,7 +238,7 @@ describe('VaultManager', () => {
     const save = manager.saveEntry(makeEntry('2', 'work'))
     assert.equal(save.success, false)
     assert.equal(save.error, 'Locked')
-    const merge = manager.importMerge(Buffer.alloc(HEADER_LENGTH))
+    const merge = manager.importMerge(Buffer.alloc(HEADER_LENGTH), PASSWORD)
     assert.equal(merge.success, false)
     assert.equal(merge.error, 'Locked')
   })
@@ -254,14 +254,14 @@ describe('VaultManager', () => {
     assert.equal(backup.manager.unlock(PASSWORD), true)
     backup.manager.saveEntry(makeEntry('c', 'notes'))
 
-    const result = source.manager.importMerge(backupStorage.read(VAULT_PATH))
+    const result = source.manager.importMerge(backupStorage.read(VAULT_PATH), PASSWORD)
     assert.equal(result.success, true)
     assert.equal(result.addedCount, 1)
     const sites = source.manager.getData()?.entries.map((entry) => entry.site).sort()
     assert.deepEqual(sites, ['mail', 'notes'])
   })
 
-  it('does not merge a backup from a different salt', () => {
+  it('merges a backup from another vault when the password matches', () => {
     const current = openVault()
     current.manager.init(PASSWORD)
     current.manager.saveEntry(makeEntry('a', 'mail'))
@@ -270,16 +270,21 @@ describe('VaultManager', () => {
     other.manager.init(PASSWORD)
     other.manager.saveEntry(makeEntry('b', 'bank'))
 
-    const result = current.manager.importMerge(other.storage.read(VAULT_PATH))
-    assert.equal(result.success, false)
-    assert.match(result.error ?? '', /different master password|authenticate|Unsupported state/i)
-    assert.equal(current.manager.getData()?.entries.length, 1)
+    const currentSalt = parseVaultFile(current.storage.read(VAULT_PATH)).salt
+    const otherSalt = parseVaultFile(other.storage.read(VAULT_PATH)).salt
+    assert.equal(currentSalt.equals(otherSalt), false)
+
+    const result = current.manager.importMerge(other.storage.read(VAULT_PATH), PASSWORD)
+    assert.equal(result.success, true)
+    assert.equal(result.addedCount, 1)
+    const sites = current.manager.getData()?.entries.map((entry) => entry.site).sort()
+    assert.deepEqual(sites, ['bank', 'mail'])
   })
 
   it('rejects a truncated backup file', () => {
     const { manager } = openVault()
     manager.init(PASSWORD)
-    const result = manager.importMerge(Buffer.alloc(8))
+    const result = manager.importMerge(Buffer.alloc(8), PASSWORD)
     assert.equal(result.success, false)
     assert.match(result.error ?? '', /Invalid backup file/i)
   })
@@ -299,13 +304,26 @@ describe('VaultManager', () => {
     notes.tags = ['Personal']
     backup.manager.saveEntry(notes)
 
-    const result = source.manager.importMerge(backupStorage.read(VAULT_PATH))
+    const result = source.manager.importMerge(backupStorage.read(VAULT_PATH), PASSWORD)
     assert.equal(result.success, true)
     const tags = source.manager.getData()?.entries.map((entry) => [entry.site, entry.tags])
     assert.deepEqual(tags, [
       ['mail', ['Work']],
       ['notes', ['Personal']]
     ])
+  })
+
+  it('erases the vault and allows a new master password', () => {
+    const { manager } = openVault()
+    manager.init(PASSWORD)
+    manager.saveEntry(makeEntry('a', 'mail'))
+    manager.erase()
+    assert.equal(manager.exists(), false)
+    assert.equal(manager.isLocked(), true)
+    assert.equal(manager.unlock(PASSWORD), false)
+    manager.init('a different password')
+    assert.equal(manager.unlock('a different password'), true)
+    assert.equal(manager.getData()?.entries.length, 0)
   })
 
   it('does not merge a backup from a different master password', () => {
@@ -317,7 +335,7 @@ describe('VaultManager', () => {
     other.manager.init('a different password')
     other.manager.saveEntry(makeEntry('b', 'bank'))
 
-    const result = current.manager.importMerge(other.storage.read(VAULT_PATH))
+    const result = current.manager.importMerge(other.storage.read(VAULT_PATH), PASSWORD)
     assert.equal(result.success, false)
     assert.equal(current.manager.getData()?.entries.length, 1)
   })

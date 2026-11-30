@@ -123,6 +123,16 @@ app.whenReady().then(() => {
     return { success: true }
   })
 
+  ipcMain.handle('vault:erase', () => {
+    try {
+      vaultManager.erase()
+      return { success: true }
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'Erase failed'
+      return { success: false, error: message }
+    }
+  })
+
   ipcMain.handle('vault:get-data', () => toPublicVaultData(vaultManager.getData()))
 
   ipcMain.handle('vault:save-entry', (_, entry: VaultEntry) => vaultManager.saveEntry(entry))
@@ -156,9 +166,12 @@ app.whenReady().then(() => {
     }
   })
 
-  ipcMain.handle('vault:import', async () => {
+  ipcMain.handle('vault:import', async (_, password: string) => {
     if (!mainWindow || vaultManager.isLocked()) {
       return { success: false, error: 'Locked or no window' }
+    }
+    if (typeof password !== 'string') {
+      return { success: false, error: 'Password is required' }
     }
 
     const { filePaths } = await dialog.showOpenDialog(mainWindow, {
@@ -173,7 +186,7 @@ app.whenReady().then(() => {
 
     try {
       const buffer = fs.readFileSync(filePaths[0])
-      return vaultManager.importMerge(buffer)
+      return vaultManager.importMerge(buffer, password)
     } catch (e) {
       const message = e instanceof Error ? e.message : 'Import failed'
       return { success: false, error: message }

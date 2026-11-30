@@ -6,13 +6,14 @@ interface VaultPluginNative {
   init(options: { password: string }): Promise<{ success: boolean; error?: string }>
   unlock(options: { password: string }): Promise<{ success: boolean }>
   lock(): Promise<{ success: boolean }>
+  erase(): Promise<{ success: boolean; error?: string }>
   getData(): Promise<{ data: PublicVaultData | null }>
   saveEntry(options: { entry: VaultEntry }): Promise<{ success: boolean; error?: string }>
   deleteEntry(options: { id: string }): Promise<{ success: boolean; error?: string }>
   restoreEntry(options: { id: string }): Promise<{ success: boolean; error?: string }>
   purgeEntry(options: { id: string }): Promise<{ success: boolean; error?: string }>
   exportVault(): Promise<{ success: boolean; error?: string }>
-  importVault(): Promise<{ success: boolean; addedCount?: number; error?: string }>
+  importVault(options: { password: string }): Promise<{ success: boolean; addedCount?: number; error?: string }>
   copyToClipboard(options: { text: string }): Promise<{ success: boolean }>
   addListener(
     eventName: 'locked',
@@ -44,6 +45,7 @@ export function createCapacitorVaultClient(): IVaultApi {
     initVault: (password) => VaultNative.init({ password }),
     unlockVault: (password) => VaultNative.unlock({ password }),
     lockVault: () => VaultNative.lock(),
+    eraseVault: () => VaultNative.erase(),
     getData: async () => {
       const { data } = await VaultNative.getData()
       return data
@@ -53,7 +55,7 @@ export function createCapacitorVaultClient(): IVaultApi {
     restoreEntry: (id) => VaultNative.restoreEntry({ id }),
     purgeEntry: (id) => VaultNative.purgeEntry({ id }),
     exportVault: () => VaultNative.exportVault(),
-    importVault: () => VaultNative.importVault(),
+    importVault: (password) => VaultNative.importVault({ password }),
     copyToClipboard: async (text) => {
       const { success } = await VaultNative.copyToClipboard({ text })
       return success

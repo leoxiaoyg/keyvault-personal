@@ -8,13 +8,14 @@ function createElectronVaultClient(): IVaultApi {
     initVault: (password) => window.api.initVault(password),
     unlockVault: (password) => window.api.unlockVault(password),
     lockVault: () => window.api.lockVault(),
+    eraseVault: () => window.api.eraseVault(),
     getData: () => window.api.getData(),
     saveEntry: (entry) => window.api.saveEntry(entry),
     deleteEntry: (id) => window.api.deleteEntry(id),
     restoreEntry: (id) => window.api.restoreEntry(id),
     purgeEntry: (id) => window.api.purgeEntry(id),
     exportVault: () => window.api.exportVault(),
-    importVault: () => window.api.importVault(),
+    importVault: (password) => window.api.importVault(password),
     copyToClipboard: (text) => window.api.copyToClipboard(text),
     onLocked: (callback) => window.api.onLocked(callback)
   }

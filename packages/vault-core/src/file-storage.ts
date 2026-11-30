@@ -3,4 +3,5 @@ export interface IFileStorage {
   read(filePath: string): Buffer
   writeAtomic(filePath: string, data: Buffer): void
   copy(from: string, to: string): void
+  remove(filePath: string): void
 }

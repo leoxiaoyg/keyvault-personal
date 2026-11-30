@@ -28,6 +28,7 @@ If you lose the master password, the data cannot be recovered. That is by design
 - **Pure local storage** — the vault file is stored in the app data directory, with manual **export / import** (`.kvault`) for backup and cross-device migration.
 - **Paper backup** — Print opens a preview of every entry. Confirming writes a PDF or PNG, then the system print dialog. This file is plaintext; keep it offline.
 - **Windows setup** — run the setup program once. It adds Start menu and desktop shortcuts. Later launches open the installed app directly.
+- **Android phone shell** — the phone uses its own header, single-column list, and bottom bar. Passwords stay off the list. The Windows window keeps the existing wide layout.
 
 ## Security Model
 
@@ -55,7 +56,7 @@ Limits, and what this app does not protect against, are in [SECURITY.md](SECURIT
 | Android | Experimental — same vault format, real-device interop still open |
 | macOS / Linux | Source builds only |
 
-Back up with **Export** inside the app (`.kvault`). For a readable offline copy after a disk failure, use **Print** (PDF or image). That copy is not encrypted. If the master password is lost, the `.kvault` file cannot be opened.
+Creating a vault asks for the master password twice. Settings can clear every entry and the master password after a warning, then return to the first-run screen. Back up with **Export** inside the app (`.kvault`). On another device, import asks for that backup's master password. The same password merges the new sites and leaves existing ones in place. For a readable offline copy after a disk failure, use **Print** (PDF or image). That copy is not encrypted. If the master password is lost, the `.kvault` file cannot be opened.
 
 ## Screenshots
 
@@ -94,9 +95,9 @@ npm run build
 
 # 5. Package the Windows setup program
 npm run package
-# → dist/KeyVault Personal Setup 1.2.3.exe
+# → dist/KeyVault Personal Setup 1.2.12.exe
 # → dist/win-unpacked/KeyVault Personal.exe
-# → dist/KeyVault Personal-1.2.3-win.zip
+# → dist/KeyVault Personal-1.2.12-win.zip
 ```
 
 ### Android (experimental)

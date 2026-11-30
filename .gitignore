@@ -3,6 +3,7 @@ out
 dist
 dist-ci
 packages/vault-core/dist-test
+src/renderer/src/phone/dist-test
 *.log
 .env
 .env.*
@@ -16,6 +17,8 @@ vault.dat*
 # local notes
 *-QA.md
 *.kvault
+软著材料/
+mobile/scripts/probe-layout.mjs
 
 # Capacitor / Android
 mobile/www

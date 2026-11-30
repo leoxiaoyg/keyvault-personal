@@ -2,7 +2,7 @@
 
 ## Automated
 
-`npm test` covers vault-core:
+`npm test` covers vault-core and the Android phone-shell contract:
 
 - encrypt / decrypt round-trip
 - wrong password, flipped ciphertext, flipped auth tag
@@ -10,7 +10,7 @@
 - tag trim, case-insensitive dedupe, max 3
 - legacy entries without tags
 - import merge with the same key, including tags
-- reject truncated backup, different salt, different password
+- merge a backup from another vault when the password matches, even if the salt differs; reject a truncated file and a different password
 - documented header lengths (must stay aligned with Android)
 
 Desktop production build: `npm run build`.

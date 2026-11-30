@@ -22,4 +22,8 @@ export class MemoryFileStorage implements IFileStorage {
   public copy(from: string, to: string): void {
     this.writeAtomic(to, this.read(from))
   }
+
+  public remove(filePath: string): void {
+    this.files.delete(filePath)
+  }
 }

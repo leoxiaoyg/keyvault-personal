@@ -1,18 +1,22 @@
 import { useState } from 'react'
 import { Copy, Eye, EyeOff, ExternalLink, Hash, Key, User, X } from 'lucide-react'
 import { VaultEntry } from '@keyvault/core'
+import { PHONE_DETAIL_ACTIONS } from '@renderer/phone/contract'
 
 interface EntryDetailDialogProps {
   entry: VaultEntry
+  fullscreen?: boolean
   onClose: () => void
   onCopy: (text: string) => void
+  onEdit?: () => void
+  onTrash?: () => void
 }
 
-export function EntryDetailDialog({ entry, onClose, onCopy }: EntryDetailDialogProps) {
+export function EntryDetailDialog({ entry, fullscreen, onClose, onCopy, onEdit, onTrash }: EntryDetailDialogProps) {
   const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({})
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm md:items-center md:p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm md:items-center md:p-4" data-phone-fullscreen={fullscreen ? '' : undefined}>
       <div className="flex h-full w-full flex-col overflow-hidden bg-slate-900 shadow-2xl md:h-auto md:max-h-[90vh] md:max-w-2xl md:rounded-2xl md:border md:border-slate-800">
         <div className="flex shrink-0 items-start justify-between border-b border-slate-800 bg-slate-900/50 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] md:px-6 md:py-4">
           <div className="min-w-0">
@@ -98,10 +102,21 @@ export function EntryDetailDialog({ entry, onClose, onCopy }: EntryDetailDialogP
           })}
         </div>
 
-        <div className="flex shrink-0 justify-end border-t border-slate-800 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
-          <button onClick={onClose} className="min-h-[44px] rounded-lg bg-slate-800 px-5 py-2.5 font-semibold hover:bg-slate-700">
-            关闭
-          </button>
+        <div className="flex shrink-0 gap-3 border-t border-slate-800 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
+          {onEdit && onTrash ? (
+            <>
+              <button type="button" onClick={onEdit} className="min-h-11 flex-1 rounded-lg bg-slate-800 font-semibold text-slate-50">
+                {PHONE_DETAIL_ACTIONS[0]}
+              </button>
+              <button type="button" onClick={onTrash} className="min-h-11 flex-1 rounded-lg bg-red-700 font-semibold text-white">
+                {PHONE_DETAIL_ACTIONS[1]}
+              </button>
+            </>
+          ) : (
+            <button onClick={onClose} className="ml-auto min-h-[44px] rounded-lg bg-slate-800 px-5 py-2.5 font-semibold hover:bg-slate-700">
+              关闭
+            </button>
+          )}
         </div>
       </div>
     </div>

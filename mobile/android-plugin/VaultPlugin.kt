@@ -68,6 +68,20 @@ class VaultPlugin : Plugin() {
     }
 
     @PluginMethod
+    fun erase(call: PluginCall) {
+        try {
+            repository.erase()
+            notifyListeners("locked", JSObject())
+            resolveSuccess(call)
+        } catch (e: Exception) {
+            val ret = JSObject()
+            ret.put("success", false)
+            ret.put("error", e.message ?: "Erase failed")
+            call.resolve(ret)
+        }
+    }
+
+    @PluginMethod
     fun getData(call: PluginCall) {
         val data = repository.getData()
         val ret = JSObject()
@@ -184,6 +198,13 @@ class VaultPlugin : Plugin() {
             call.resolve(ret)
             return
         }
+        if (call.getString("password") == null) {
+            val ret = JSObject()
+            ret.put("success", false)
+            ret.put("error", "Password is required")
+            call.resolve(ret)
+            return
+        }
 
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
@@ -207,7 +228,11 @@ class VaultPlugin : Plugin() {
                 input.readBytes()
             } ?: throw IllegalStateException("Unable to read import file")
 
-            val importResult = repository.importMerge(buffer)
+            val password = call.getString("password")
+            if (password == null) {
+                throw IllegalStateException("Password is required")
+            }
+            val importResult = repository.importMerge(buffer, password)
             val ret = JSObject()
             ret.put("success", importResult.success)
             ret.put("addedCount", importResult.addedCount)

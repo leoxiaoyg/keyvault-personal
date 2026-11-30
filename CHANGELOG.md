@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.2.12
+
+- Fix the Windows setup program exiting immediately on launch. The installer now opens instead of crashing in System.dll.
+
+## 1.2.11
+
+- Ship a Windows setup program that includes password confirmation, clearing the vault, and importing a backup from another device with the same master password.
+
+## 1.2.10
+
+- Ask for the master password twice when creating a vault. Settings, and the lock screen, can clear every entry and the master password after a warning, then return to the first-run screen.
+
+## 1.2.9
+
+- Import a `.kvault` from another device when the master password matches. The import uses the salt inside the file. Export stays one file, not a separate same-device mode.
+
+## 1.2.8
+
+- Treat Android system insets as physical pixels and convert them before laying out the page. The login form sits just above the keyboard, and the list stays visible after unlock.
+
+## 1.2.7
+
+- Stop the Android page from collapsing when the keyboard opens. The login form stays just above the keyboard, and the list remains visible after unlock.
+
+## 1.2.6
+
+- Size the Android page to the phone's visible height. Keep the focused field, including its text, above the keyboard. Password fields can show what was typed.
+
+## 1.2.5
+
+- Keep Android inputs above the keyboard, keep the bottom bar above the navigation buttons, and match status-bar icons to the Paper and Night skins.
+
+## 1.2.4
+
+- Use a phone shell on Android: header, single-column list, and bottom bar. The list hides passwords. The Windows layout stays as it is.
+
 ## 1.2.3
 
 - Add a Windows setup program. It installs once and creates Start menu and desktop shortcuts. Later launches do not unpack the app again.

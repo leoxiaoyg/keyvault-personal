@@ -43,6 +43,15 @@ class VaultRepository(private val context: Context) {
         cachedData = null
     }
 
+    fun erase() {
+        lock()
+        if (vaultFile.exists() && !vaultFile.delete()) {
+            throw IllegalStateException("Failed to delete vault")
+        }
+        val tmp = File(vaultFile.parentFile, "${vaultFile.name}.tmp")
+        if (tmp.exists()) tmp.delete()
+    }
+
     fun getData(): JSONObject? {
         if (isLocked()) return null
         val data = cachedData ?: return null
@@ -179,17 +188,18 @@ class VaultRepository(private val context: Context) {
         return OpResult(true)
     }
 
-    fun importMerge(buffer: ByteArray): ImportResult {
+    fun importMerge(buffer: ByteArray, password: String): ImportResult {
         if (isLocked()) return ImportResult(false, error = "Locked")
 
+        var backupKey: ByteArray? = null
         return try {
             if (buffer.size < VaultCrypto.HEADER_LENGTH) {
                 throw IllegalArgumentException("Invalid backup file")
             }
 
             val parts = VaultCrypto.parseVaultFile(buffer)
-            val key = masterKey ?: throw IllegalStateException("Vault is locked")
-            val decrypted = VaultCrypto.decrypt(parts.ciphertext, parts.iv, parts.authTag, key)
+            backupKey = VaultCrypto.deriveKey(password, parts.salt)
+            val decrypted = VaultCrypto.decrypt(parts.ciphertext, parts.iv, parts.authTag, backupKey)
             val imported = migrateEntries(JSONObject(decrypted))
             val current = cachedData ?: throw IllegalStateException("No current data to merge into")
 
@@ -227,6 +237,9 @@ class VaultRepository(private val context: Context) {
         } catch (e: Exception) {
             val message = e.message ?: "Import failed"
             if (
+                e is javax.crypto.AEADBadTagException ||
+                e is javax.crypto.BadPaddingException ||
+                message.contains("BAD_DECRYPT", ignoreCase = true) ||
                 message.contains("Unsupported state", ignoreCase = true) ||
                 message.contains("authenticate", ignoreCase = true) ||
                 message.contains("Tag mismatch", ignoreCase = true)
@@ -238,6 +251,8 @@ class VaultRepository(private val context: Context) {
             } else {
                 ImportResult(false, error = message)
             }
+        } finally {
+            VaultCrypto.zeroize(backupKey)
         }
     }
 

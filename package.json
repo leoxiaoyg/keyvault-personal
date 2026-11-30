@@ -1,6 +1,6 @@
 {
   "name": "keyvault-personal",
-  "version": "1.2.3",
+  "version": "1.2.12",
   "description": "A secure local-first personal password manager.",
   "main": "./out/main/index.js",
   "workspaces": [
@@ -13,7 +13,7 @@
     "dev": "electron-vite dev --watch",
     "preview": "electron-vite preview",
     "show-path": "electron-vite show-path",
-    "test": "tsc -p packages/vault-core/tsconfig.test.json && node --test packages/vault-core/dist-test/test/*.test.js",
+    "test": "tsc -p packages/vault-core/tsconfig.test.json && node --test packages/vault-core/dist-test/test/*.test.js && tsc -p src/renderer/src/phone/tsconfig.test.json && node --test src/renderer/src/phone/dist-test/contract.test.js",
     "package": "npm run build && electron-builder --win --x64"
   },
   "build": {
@@ -87,7 +87,7 @@
     "autoprefixer": "^10.5.0",
     "clsx": "^2.1.1",
     "electron": "^41.2.1",
-    "electron-builder": "^26.8.1",
+    "electron-builder": "26.18.1",
     "electron-vite": "^5.0.0",
     "lucide-react": "^1.8.0",
     "postcss": "^8.5.10",

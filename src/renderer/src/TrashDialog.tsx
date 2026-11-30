@@ -3,14 +3,15 @@ import type { TrashItem } from '@keyvault/core'
 
 interface TrashDialogProps {
   items: TrashItem[]
+  fullscreen?: boolean
   onClose: () => void
   onRestore: (id: string) => void
   onPurge: (item: TrashItem) => void
 }
 
-export function TrashDialog({ items, onClose, onRestore, onPurge }: TrashDialogProps) {
+export function TrashDialog({ items, fullscreen, onClose, onRestore, onPurge }: TrashDialogProps) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm md:items-center md:p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 backdrop-blur-sm md:items-center md:p-4" data-phone-fullscreen={fullscreen ? '' : undefined}>
       <div
         className="flex max-h-[90vh] w-full flex-col overflow-hidden bg-slate-900 shadow-2xl md:max-w-lg md:rounded-2xl md:border md:border-slate-800"
         role="dialog"

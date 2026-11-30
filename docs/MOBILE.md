@@ -9,9 +9,28 @@
 | 加密参数与文件头对齐（桌面 `vault-core` / Kotlin `VaultCrypto`） | 已核对 |
 | 标签迁移（缺 tags、去重、最多 3 个） | 已与桌面对齐 |
 | 本机 Android SDK / OpenJDK 21 | 已具备 |
-| Debug APK（`assembleDebug`） | 已在本机构建成功 |
-| 当前 USB 设备 | 无（`adb devices` 为空） |
+| Debug APK（`assembleDebug`） | 1.2.10 已在本机构建，`dist/KeyVault Personal-1.2.10-android-debug.apk` |
+| 当前 USB 设备 | 无。本机可用模拟器 Pixel_8a（Android 15）演示，见下方 |
 | 真机安装、桌面与手机 `.kvault` 双向互通 | 未做 |
+| 手机界面 | 1.2.10 创建时确认两次主密码。设置和锁定页可以清除数据并重新开始。见 [MOBILE-LAYOUT.md](./MOBILE-LAYOUT.md) |
+
+## 本机演示
+
+不插手机时，用已有的 Pixel 8a 模拟器看界面：
+
+```powershell
+powershell -File mobile/scripts/demo-android.ps1
+```
+
+模拟器窗口就是手机画面，改界面后脚本会装进模拟器，不必每次装到真机。系统报的边距是物理像素，页面留白要先换成 CSS 像素。
+
+截图不要用 PowerShell 重定向 `exec-out`，文件会损坏。用下面两步：
+
+```powershell
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb shell screencap -p /sdcard/keyvault.png
+& $adb pull /sdcard/keyvault.png .
+```
 
 ## 目录结构
 
@@ -105,7 +124,7 @@ Android Studio 中：**Run** 运行到设备。
    adb push "%APPDATA%\keyvault-personal\vault.dat" /data/data/com.keyvault.personal/files/vault.dat
    ```
    （需 root 或先用应用内导入功能）
-3. 推荐：桌面 **导出备份** → 手机 **导入备份**，用相同主密码验证
+3. 推荐：桌面 **导出备份** → 手机 **导入备份**。导入时填写这份备份的主密码；两边各自建库也可以，主密码相同就能并入
 4. 反向：手机导出 → 桌面导入
 
 ## 加密参数（不可修改）

@@ -1,6 +1,6 @@
 {
   "name": "@keyvault/core",
-  "version": "1.2.3",
+  "version": "1.2.12",
   "private": true,
   "description": "Shared vault crypto, storage, and API types for KeyVault Personal",
   "main": "./src/index.ts",

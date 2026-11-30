@@ -27,6 +27,11 @@ export class VaultManager {
     this.store.clearCache()
   }
 
+  public erase(): void {
+    this.security.lock()
+    this.store.removeFile()
+  }
+
   public isLocked(): boolean {
     return this.security.isLocked()
   }
@@ -111,18 +116,20 @@ export class VaultManager {
     return { success: true }
   }
 
-  public importMerge(buffer: Buffer): { success: boolean; addedCount?: number; error?: string } {
+  public importMerge(buffer: Buffer, password: string): { success: boolean; addedCount?: number; error?: string } {
     if (this.security.isLocked()) {
       return { success: false, error: 'Locked' }
     }
 
+    let backupKey: Buffer | null = null
     try {
       if (buffer.length < HEADER_LENGTH) {
         throw new Error('Invalid backup file')
       }
 
-      const { iv, authTag, encrypted } = parseVaultFile(buffer)
-      const decrypted = this.security.decrypt(encrypted, iv, authTag)
+      const { salt, iv, authTag, encrypted } = parseVaultFile(buffer)
+      backupKey = this.security.deriveKey(password, salt)
+      const decrypted = this.security.decryptWithKey(backupKey, encrypted, iv, authTag)
       let parsed: unknown
       try {
         parsed = JSON.parse(decrypted)
@@ -164,6 +171,8 @@ export class VaultManager {
         }
       }
       return { success: false, error: message }
+    } finally {
+      backupKey?.fill(0)
     }
   }
 
