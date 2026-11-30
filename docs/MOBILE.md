@@ -9,10 +9,10 @@
 | 加密参数与文件头对齐（桌面 `vault-core` / Kotlin `VaultCrypto`） | 已核对 |
 | 标签迁移（缺 tags、去重、最多 3 个） | 已与桌面对齐 |
 | 本机 Android SDK / OpenJDK 21 | 已具备 |
-| Debug APK（`assembleDebug`） | 1.2.10 已在本机构建，`dist/KeyVault Personal-1.2.10-android-debug.apk` |
+| Debug APK（`assembleDebug`） | 1.2.14 已在本机构建，`dist/KeyVault Personal-1.2.14-android-debug.apk`。启动图标与 Windows 相同。主页面显示版本，连按两次返回退出 |
 | 当前 USB 设备 | 无。本机可用模拟器 Pixel_8a（Android 15）演示，见下方 |
-| 真机安装、桌面与手机 `.kvault` 双向互通 | 未做 |
-| 手机界面 | 1.2.10 创建时确认两次主密码。设置和锁定页可以清除数据并重新开始。见 [MOBILE-LAYOUT.md](./MOBILE-LAYOUT.md) |
+| 真机 | 已安装测试 |
+| 手机界面 | 1.2.14。主页面显示版本。创建时确认两次主密码。设置和锁定页可以清除数据。见 [MOBILE-LAYOUT.md](./MOBILE-LAYOUT.md) |
 
 ## 本机演示
 

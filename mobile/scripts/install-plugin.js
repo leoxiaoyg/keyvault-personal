@@ -145,6 +145,15 @@ if (fs.existsSync(manifestPath)) {
   }
 }
 
+const iconSource = path.join(__dirname, '../../resources/android')
+const iconDest = path.join(__dirname, '../android/app/src/main/res')
+if (fs.existsSync(iconSource) && fs.existsSync(iconDest)) {
+  for (const entry of fs.readdirSync(iconSource, { withFileTypes: true })) {
+    fs.cpSync(path.join(iconSource, entry.name), path.join(iconDest, entry.name), { recursive: true })
+  }
+  console.log('Copied launcher icons')
+}
+
 const stylesPath = path.join(__dirname, '../android/app/src/main/res/values/styles.xml')
 if (fs.existsSync(stylesPath)) {
   const styles = fs.readFileSync(stylesPath, 'utf8')

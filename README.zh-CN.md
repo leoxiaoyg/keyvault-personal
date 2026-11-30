@@ -29,6 +29,7 @@
 - **纸质备份** —— 点打印先出预览，确认后才写成 PDF 或图片，并打开系统打印。这份文件是明文，只适合离线收好。
 - **Windows 安装包** —— 双击安装程序完成安装，并创建开始菜单和桌面快捷方式。安装后直接打开，不会每次启动都重新解压。
 - **Android 手机壳** —— 手机上使用独立的上栏、一列列表和底栏。列表不显示密码。电脑窗口仍是原来的横排界面。
+- **版本** —— 解锁后的主页面显示当前版本。Android 在主页面按返回会提示再按一次，两秒内再按就退出程序。
 
 ## 安全模型
 
@@ -95,9 +96,9 @@ npm run build
 
 # 5. 打包 Windows 安装程序
 npm run package
-# → dist/KeyVault Personal Setup 1.2.12.exe
+# → dist/KeyVault Personal Setup 1.2.14.exe
 # → dist/win-unpacked/KeyVault Personal.exe
-# → dist/KeyVault Personal-1.2.12-win.zip
+# → dist/KeyVault Personal-1.2.14-win.zip
 ```
 
 ### Android（实验性）

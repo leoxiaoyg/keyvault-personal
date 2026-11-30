@@ -17,6 +17,7 @@ const api = {
   importVault: (password: string) => ipcRenderer.invoke('vault:import', password),
   exportPaperBackup: (options: { format: 'pdf' | 'png' }) =>
     ipcRenderer.invoke('vault:export-paper-backup', options.format),
+  getVersion: () => ipcRenderer.invoke('app:get-version'),
   getSettings: () => ipcRenderer.invoke('settings:get'),
   setCloseBehavior: (closeBehavior: 'exit' | 'tray') =>
     ipcRenderer.invoke('settings:set-close-behavior', closeBehavior),

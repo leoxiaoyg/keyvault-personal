@@ -129,8 +129,18 @@ export function restoreCall(id: string): string {
   return `restore:${id}`
 }
 
-export function decideBack(hasOverlay: boolean): 'close-overlay' | 'lock' {
-  return hasOverlay ? 'close-overlay' : 'lock'
+export const BACK_EXIT_HINT = '再次点击退出程序'
+export const BACK_EXIT_WINDOW_MS = 2000
+
+export function appVersionLabel(version: string): string {
+  const text = version.trim()
+  return text ? `版本 ${text}` : ''
+}
+
+export function decideBack(hasOverlay: boolean, armedAt: number, now: number): 'close-overlay' | 'hint' | 'exit' {
+  if (hasOverlay) return 'close-overlay'
+  if (armedAt > 0 && now - armedAt <= BACK_EXIT_WINDOW_MS) return 'exit'
+  return 'hint'
 }
 
 export function shouldLockOnBackground(pickingFile: boolean): boolean {

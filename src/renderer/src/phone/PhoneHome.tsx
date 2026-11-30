@@ -30,6 +30,7 @@ interface PhoneHomeProps {
   onSkin: (open: boolean) => void
   onPickSkin: (skin: 'paper' | 'night') => void
   onAction: (action: (typeof PHONE_MORE_ACTIONS)[number]) => void
+  versionLabel: string
 }
 
 export function PhoneHome({
@@ -49,12 +50,16 @@ export function PhoneHome({
   onMore,
   onSkin,
   onPickSkin,
-  onAction
+  onAction,
+  versionLabel
 }: PhoneHomeProps) {
   return (
     <div className="flex h-full min-h-0 flex-col bg-slate-950">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-800 px-4">
-        <h1 className="text-xl font-semibold">KeyVault</h1>
+      <header className="flex min-h-14 shrink-0 items-center justify-between border-b border-slate-800 px-4 py-2">
+        <div className="min-w-0">
+          <h1 className="text-xl font-semibold">KeyVault</h1>
+          {versionLabel ? <p className="text-xs text-slate-500">{versionLabel}</p> : null}
+        </div>
         <button type="button" onClick={onLock} className="flex min-h-11 min-w-11 items-center justify-center" aria-label={PHONE_HEADER_ACTIONS[0]}>
           <Lock className="h-5 w-5" />
         </button>

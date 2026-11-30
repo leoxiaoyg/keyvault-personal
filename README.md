@@ -29,6 +29,7 @@ If you lose the master password, the data cannot be recovered. That is by design
 - **Paper backup** — Print opens a preview of every entry. Confirming writes a PDF or PNG, then the system print dialog. This file is plaintext; keep it offline.
 - **Windows setup** — run the setup program once. It adds Start menu and desktop shortcuts. Later launches open the installed app directly.
 - **Android phone shell** — the phone uses its own header, single-column list, and bottom bar. Passwords stay off the list. The Windows window keeps the existing wide layout.
+- **Version** — the unlocked home screen shows the running version. On Android, Back on that screen says to press again; a second press within two seconds exits.
 
 ## Security Model
 
@@ -95,9 +96,9 @@ npm run build
 
 # 5. Package the Windows setup program
 npm run package
-# → dist/KeyVault Personal Setup 1.2.12.exe
+# → dist/KeyVault Personal Setup 1.2.14.exe
 # → dist/win-unpacked/KeyVault Personal.exe
-# → dist/KeyVault Personal-1.2.12-win.zip
+# → dist/KeyVault Personal-1.2.14-win.zip
 ```
 
 ### Android (experimental)

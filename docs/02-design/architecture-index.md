@@ -24,7 +24,7 @@ flowchart LR
 | M01-F01-P02 | 原生横屏仍用手机壳 | 功能点 | M01-F01 | docs/01-product/modules/M01/feature-points.md#M01-F01-P02-原生横屏仍用手机壳 | src/renderer/src/phone/contract.ts | docs/03-engineering/api/M01.md#resolveshell | docs/01-product/user-manual.md#M01-F01-原生判定 |
 | M01-F01-P03 | 非原生保持电脑壳 | 功能点 | M01-F01 | docs/01-product/modules/M01/feature-points.md#M01-F01-P03-非原生保持电脑壳 | src/renderer/src/phone/contract.ts | docs/03-engineering/api/M01.md#resolveshell | docs/01-product/user-manual.md#M01-F01-原生判定 |
 | M01-F02 | 顶栏与搜索 | 功能项 | M01 | docs/01-product/modules/M01/feature-items.md#M01-F02-顶栏与搜索 | src/renderer/src/phone/PhoneHome.tsx | docs/03-engineering/api/M01.md | docs/01-product/user-manual.md#M01-F02-顶栏与搜索 |
-| M01-F02-P01 | 顶栏只有标题和锁定 | 功能点 | M01-F02 | docs/01-product/modules/M01/feature-points.md#M01-F02-P01-顶栏只有标题和锁定 | src/renderer/src/phone/contract.ts | docs/03-engineering/api/M01.md#phone_header_actions | docs/01-product/user-manual.md#M01-F02-顶栏与搜索 |
+| M01-F02-P01 | 顶栏显示标题、版本和锁定 | 功能点 | M01-F02 | docs/01-product/modules/M01/feature-points.md#M01-F02-P01-顶栏显示标题、版本和锁定 | src/renderer/src/phone/contract.ts | docs/03-engineering/api/M01.md#phone_header_actions | docs/01-product/user-manual.md#M01-F02-顶栏与搜索 |
 | M01-F02-P02 | 搜索通栏 | 功能点 | M01-F02 | docs/01-product/modules/M01/feature-points.md#M01-F02-P02-搜索通栏 | src/renderer/src/phone/contract.ts | docs/03-engineering/api/M01.md#phone_search_placeholder | docs/01-product/user-manual.md#M01-F02-顶栏与搜索 |
 | M01-F02-P03 | 标签与搜索同时生效 | 功能点 | M01-F02 | docs/01-product/modules/M01/feature-points.md#M01-F02-P03-标签与搜索同时生效 | src/renderer/src/phone/contract.ts | docs/03-engineering/api/M01.md#matchesquery | docs/01-product/user-manual.md#M01-F02-顶栏与搜索 |
 | M01-F03 | 底栏 | 功能项 | M01 | docs/01-product/modules/M01/feature-items.md#M01-F03-底栏 | src/renderer/src/phone/PhoneHome.tsx | docs/03-engineering/api/M01.md | docs/01-product/user-manual.md#M01-F03-底栏 |
@@ -57,7 +57,7 @@ flowchart LR
 | M03-F02-P04 | 移入回收站可取消 | 功能点 | M03-F02 | docs/01-product/modules/M03/feature-points.md#M03-F02-P04-移入回收站可取消 | src/renderer/src/phone/contract.ts | docs/03-engineering/api/M03.md#confirmgate | docs/01-product/user-manual.md#M03-F02-回收站与确认 |
 | M03-F03 | 返回与锁定 | 功能项 | M03 | docs/01-product/modules/M03/feature-items.md#M03-F03-返回与锁定 | src/renderer/src/App.tsx | docs/03-engineering/api/M03.md | docs/01-product/user-manual.md#M03-F03-返回与锁定 |
 | M03-F03-P01 | 返回先关浮层 | 功能点 | M03-F03 | docs/01-product/modules/M03/feature-points.md#M03-F03-P01-返回先关浮层 | src/renderer/src/phone/contract.ts | docs/03-engineering/api/M03.md#decideback | docs/01-product/user-manual.md#M03-F03-返回与锁定 |
-| M03-F03-P02 | 无浮层时返回锁定 | 功能点 | M03-F03 | docs/01-product/modules/M03/feature-points.md#M03-F03-P02-无浮层时返回锁定 | src/renderer/src/phone/contract.ts | docs/03-engineering/api/M03.md#decideback | docs/01-product/user-manual.md#M03-F03-返回与锁定 |
+| M03-F03-P02 | 主页面连按两次返回退出 | 功能点 | M03-F03 | docs/01-product/modules/M03/feature-points.md#M03-F03-P02-主页面连按两次返回退出 | src/renderer/src/phone/contract.ts | docs/03-engineering/api/M03.md#decideback | docs/01-product/user-manual.md#M03-F03-返回与锁定 |
 | M03-F03-P03 | 离开应用时锁定 | 功能点 | M03-F03 | docs/01-product/modules/M03/feature-points.md#M03-F03-P03-离开应用时锁定 | src/renderer/src/phone/contract.ts | docs/03-engineering/api/M03.md#shouldlockonbackground | docs/01-product/user-manual.md#M03-F03-返回与锁定 |
 
 ## 影响表

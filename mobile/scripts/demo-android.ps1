@@ -1,7 +1,7 @@
 $sdk = "$env:LOCALAPPDATA\Android\Sdk"
 $adb = Join-Path $sdk "platform-tools\adb.exe"
 $emulator = Join-Path $sdk "emulator\emulator.exe"
-$apk = Join-Path $PSScriptRoot "..\..\dist\KeyVault Personal-1.2.10-android-debug.apk"
+$apk = Join-Path $PSScriptRoot "..\..\dist\KeyVault Personal-1.2.14-android-debug.apk"
 
 if (-not (Test-Path $adb)) {
   throw "adb not found: $adb"

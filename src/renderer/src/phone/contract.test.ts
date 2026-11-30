@@ -11,6 +11,9 @@ import {
   PHONE_SEARCH_PLACEHOLDER,
   confirmGate,
   creationPasswordCheck,
+  BACK_EXIT_HINT,
+  BACK_EXIT_WINDOW_MS,
+  appVersionLabel,
   decideBack,
   editorAfterCancel,
   fieldScrollDelta,
@@ -194,11 +197,19 @@ describe('phone shell contract', () => {
   })
 
   it('closes the top overlay on back', () => {
-    assert.equal(decideBack(true), 'close-overlay')
+    assert.equal(decideBack(true, 0, 1000), 'close-overlay')
   })
 
-  it('locks when back is pressed on the list', () => {
-    assert.equal(decideBack(false), 'lock')
+  it('asks for a second back press before leaving the list', () => {
+    assert.equal(decideBack(false, 0, 1000), 'hint')
+    assert.equal(BACK_EXIT_HINT, '再次点击退出程序')
+    assert.equal(decideBack(false, 1000, 1000 + BACK_EXIT_WINDOW_MS), 'exit')
+    assert.equal(decideBack(false, 1000, 1000 + BACK_EXIT_WINDOW_MS + 1), 'hint')
+  })
+
+  it('labels the running version', () => {
+    assert.equal(appVersionLabel('1.2.13'), '版本 1.2.13')
+    assert.equal(appVersionLabel('  '), '')
   })
 
   it('locks when leaving the app', () => {

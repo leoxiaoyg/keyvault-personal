@@ -40,7 +40,9 @@ import { applySkin, readStoredSkin } from '@renderer/skin'
 import { PhoneHome } from '@renderer/phone/PhoneHome'
 import { PasswordField } from '@renderer/PasswordField'
 import {
+  BACK_EXIT_HINT,
   PHONE_MORE_ACTIONS,
+  appVersionLabel,
   confirmGate,
   creationPasswordCheck,
   decideBack,
@@ -146,12 +148,33 @@ function App() {
   overlayRef.current = Boolean(pendingErase || pendingPurge || pendingDelete || pendingImport || showSettings || skinOpen || moreOpen || editingEntry || detailEntry || showTrash)
   lockedRef.current = isLocked
   closeTopRef.current = closeTopOverlay
+  const exitArmedAt = useRef(0)
+  const [exitHint, setExitHint] = useState(false)
+  const [appVersion, setAppVersion] = useState('')
+  const versionLabel = appVersionLabel(appVersion)
 
   useEffect(() => {
     if (!isNative) return
     const back = CapApp.addListener('backButton', () => {
-      if (decideBack(overlayRef.current) === 'close-overlay') closeTopRef.current()
-      else if (!lockedRef.current) void vault.lockVault()
+      const now = Date.now()
+      const action = decideBack(overlayRef.current, exitArmedAt.current, now)
+      if (action === 'close-overlay') {
+        exitArmedAt.current = 0
+        setExitHint(false)
+        closeTopRef.current()
+        return
+      }
+      if (lockedRef.current) {
+        exitArmedAt.current = 0
+        setExitHint(false)
+        return
+      }
+      if (action === 'exit') {
+        void CapApp.exitApp()
+        return
+      }
+      exitArmedAt.current = now
+      setExitHint(true)
     })
     const state = CapApp.addListener('appStateChange', ({ isActive }) => {
       if (!isActive && shouldLockOnBackground(pickingRef.current) && !lockedRef.current) {
@@ -194,6 +217,28 @@ function App() {
       window.visualViewport?.removeEventListener('scroll', revealField)
       document.removeEventListener('focusin', revealField)
       window.removeEventListener('kv-insets', revealField)
+    }
+  }, [isNative])
+
+  useEffect(() => {
+    if (!isLocked) return
+    exitArmedAt.current = 0
+    setExitHint(false)
+  }, [isLocked])
+
+  useEffect(() => {
+    let alive = true
+    const loadVersion = async () => {
+      try {
+        const version = isNative ? (await CapApp.getInfo()).version : await window.api.getVersion()
+        if (alive) setAppVersion(version || '')
+      } catch {
+        if (alive) setAppVersion('')
+      }
+    }
+    void loadVersion()
+    return () => {
+      alive = false
     }
   }, [isNative])
 
@@ -629,7 +674,17 @@ function App() {
           onSkin={setSkinOpen}
           onPickSkin={handlePickSkin}
           onAction={handlePhoneAction}
+          versionLabel={versionLabel}
         />
+      )}
+      {isNative && exitHint && (
+        <p
+          className="fixed left-1/2 z-40 -translate-x-1/2 rounded-lg bg-slate-800 px-4 py-2 text-sm text-slate-50"
+          style={{ bottom: 'calc(5.5rem + var(--kv-pad-bottom, 0px))' }}
+          role="status"
+        >
+          {BACK_EXIT_HINT}
+        </p>
       )}
       {!isNative && <>
       {/* Header */}
@@ -637,7 +692,10 @@ function App() {
         <div className="flex items-center justify-between md:justify-start gap-3 min-w-0">
           <div className="flex items-center gap-2 md:gap-3 min-w-0">
             <Shield className="text-blue-500 w-5 h-5 shrink-0" />
-            <h1 className="text-lg md:text-xl font-bold truncate">KeyVault</h1>
+            <div className="min-w-0">
+              <h1 className="text-lg md:text-xl font-semibold truncate">KeyVault</h1>
+              {versionLabel ? <p className="text-xs text-slate-500">{versionLabel}</p> : null}
+            </div>
           </div>
           <button
             onClick={() => vault.lockVault()}

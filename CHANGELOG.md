@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.14
+
+- Show the running version on the Windows and Android home screens. On Android, press Back twice within two seconds to leave the app.
+
+## 1.2.13
+
+- Use the Windows icon as the Android launcher icon.
+
 ## 1.2.12
 
 - Fix the Windows setup program exiting immediately on launch. The installer now opens instead of crashing in System.dll.

@@ -199,6 +199,8 @@ app.whenReady().then(() => {
     return exportPaperBackup(mainWindow, vaultManager.getData(), format)
   })
 
+  ipcMain.handle('app:get-version', () => app.getVersion())
+
   ipcMain.handle('settings:get', () => getAppSettings())
 
   ipcMain.handle('settings:set-close-behavior', (_, closeBehavior: CloseBehavior): AppSettings => {
