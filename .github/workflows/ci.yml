@@ -77,8 +77,10 @@ jobs:
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
 
+      # A version tag makes electron-builder publish on its own and fail without GH_TOKEN.
+      # The release step below attaches the finished files.
       - name: Package Windows app
-        run: npm run package
+        run: npm run package -- --publish never
 
       - name: Upload Windows packages
         uses: actions/upload-artifact@v4
