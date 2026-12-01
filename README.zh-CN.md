@@ -79,6 +79,15 @@
 
 ## 快速开始
 
+### 下载
+
+Windows 1.2.14：
+
+- [安装程序](https://github.com/leoxiaoyg/keyvault-personal/releases/download/v1.2.14/KeyVault%20Personal%20Setup%201.2.14.exe) — 安装一次，并创建开始菜单和桌面快捷方式
+- [便携压缩包](https://github.com/leoxiaoyg/keyvault-personal/releases/download/v1.2.14/KeyVault%20Personal-1.2.14-win.zip) — 解压后直接运行，不用安装
+
+其他版本在 [Releases](https://github.com/leoxiaoyg/keyvault-personal/releases)。
+
 ### 从源码构建
 
 ```bash
