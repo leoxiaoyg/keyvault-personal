@@ -83,8 +83,8 @@ The encryption core is extracted into [`packages/vault-core`](packages/vault-cor
 
 Windows 1.2.14:
 
-- [Setup program](https://github.com/leoxiaoyg/keyvault-personal/releases/download/v1.2.14/KeyVault%20Personal%20Setup%201.2.14.exe) — installs once and adds Start menu and desktop shortcuts
-- [Portable zip](https://github.com/leoxiaoyg/keyvault-personal/releases/download/v1.2.14/KeyVault%20Personal-1.2.14-win.zip) — unpack and run, no installer
+- [Setup program](https://github.com/leoxiaoyg/keyvault-personal/releases/download/v1.2.14/KeyVault.Personal.Setup.1.2.14.exe) — installs once and adds Start menu and desktop shortcuts
+- [Portable zip](https://github.com/leoxiaoyg/keyvault-personal/releases/download/v1.2.14/KeyVault.Personal-1.2.14-win.zip) — unpack and run, no installer
 
 Other versions are on the [releases page](https://github.com/leoxiaoyg/keyvault-personal/releases).
 
